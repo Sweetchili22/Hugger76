@@ -24,7 +24,7 @@
       <!-- TODO: fill in your real phone / email / hours -->
       <div class="contact-info reveal" id="visit">
         <h2>Get in touch</h2>
-        <p>Schools, hospitals and companies: send us a quote request and we'll reply with pricing and lead times. For custom pieces, visit the workshop to get measured.</p>
+        <p>Schools, hospitals and companies: send us a quote request and we'll reply with pricing and lead times. For custom-made pieces, we can measure you at the shop, or you can <a href="#measure" style="border-bottom:1px solid var(--line)">send us your measurements</a>.</p>
         <dl>
           <dt>Address</dt>
           <dd><a href="#location">Roxas Avenue, Poblacion<br>Kalibo, Aklan 5600, Philippines</a></dd>
@@ -72,14 +72,34 @@
           <div><label for="date">Needed by</label><input id="date" name="date" type="date"></div>
           <div class="full"><label for="message">Details</label><textarea id="message" name="message" placeholder="Items, colours, logo, sizes, occasion…"></textarea></div>
           <div class="full"><button type="submit" class="btn btn-dark">Send Request</button></div>
-          <p class="full form-note">Sending opens your email app with the details filled in. You can attach photos, logos or size lists there. We reply within one business day.</p>
+          <p class="full form-note">Your request goes straight to our shop. Have photos, logos or size lists? Send them on Messenger after. We reply within one business day.</p>
           <div class="full form-success" id="form-success">Thank you! Send the email that just opened and we'll get back to you shortly.</div>
         </form>
       </div>
     </div>
 
     <!-- LOCATION — details are set in js/main.js (SITE) -->
-    <section id="location" style="padding-top:0">
+    <!-- HOW TO MEASURE — list comes from MEASUREMENTS in js/products.js -->
+    <section class="heritage" id="measure">
+      <div class="container">
+        <div class="section-title reveal">
+          <span class="eyebrow">Custom-Made</span>
+          <h2>How to measure</h2>
+          <hr class="rule">
+          <p class="measure-intro">Come to our shop and we'll measure you — or measure yourself at home and send the numbers with your order.</p>
+        </div>
+        <div class="measure-ways reveal">
+          <div><h3>We measure you</h3><p>Visit our Kalibo shop, or for schools, hospitals and offices we can schedule an on-site measuring day.</p></div>
+          <div><h3>Send your measurements</h3><p>Enter them on any product page under <em>Custom-made</em>, or send them by email or Messenger. Groups can send one size list per person.</p></div>
+        </div>
+        <ol class="measure-list reveal" id="measure-guide"></ol>
+        <div class="measure-tips reveal">
+          <strong>Tips:</strong> use a soft tape measure · wear light clothing · keep the tape snug but not tight · have someone help you · measure twice.
+        </div>
+      </div>
+    </section>
+
+    <section id="location">
       <div class="container location-slot"></div>
     </section>
 
@@ -105,6 +125,7 @@
   </main>
 
   <footer id="site-footer"></footer>
+  <script src="js/products.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

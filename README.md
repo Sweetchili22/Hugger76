@@ -18,7 +18,6 @@ Drop photos into `images/` using these exact names; until then a neutral placeho
 | `images/hero/` | `hero-1a.jpg`, `hero-1b.jpg`, `hero-2.jpg` (wide), `hero-3a.jpg`, `hero-3b.jpg`, `hero-4a.jpg`, `hero-4b.jpg`, `hero-5.jpg` (wide) |
 | `images/tiles/` | `tile-school.jpg`, `tile-medical.jpg`, `tile-corporate.jpg`, `tile-hospitality.jpg`, `tile-industrial.jpg`, `tile-custom.jpg` |
 | `images/about/` | `workshop.jpg`, `custom.jpg`, `about-main.jpg` |
-| `images/clients/` | `client-1.png` … `client-6.png` (client logos, transparent PNG ideal) |
 | `images/products/` | names listed in `js/products.js` (e.g. `school-polo-blouse.jpg`) |
 
 ## Things to edit
@@ -31,3 +30,10 @@ Drop photos into `images/` using these exact names; until then a neutral placeho
 
 ## Going live
 GitHub Pages: repo → Settings → Pages → branch `main`, folder `/ (root)`.
+
+## Connected to the management system
+Orders (checkout) and quote requests (contact form) are saved straight into the
+Hugger management system's Supabase database (`web_orders`), and products are read
+live from `web_products` — edit them in the management system → **Website** page.
+If the database can't be reached, the site falls back to `js/products.js` and to email.
+Connection settings: `DB` near the top of `js/main.js` (public publishable key only).
