@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact &amp; Book a Fitting — Hugger Tailoring '76</title>
+  <meta name="description" content="Book a fitting or get in touch with Hugger Tailoring '76.">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+  <header id="site-header"></header>
+
+  <main>
+    <div class="container page-head">
+      <h1>Contact Us</h1>
+      <hr class="rule">
+    </div>
+
+    <div class="container contact-grid">
+      <!-- TODO: fill in your real shop details -->
+      <div class="contact-info reveal" id="visit">
+        <h2>Visit the shop</h2>
+        <p>Fittings are by appointment so we can give you our full attention. Walk-ins for alterations are always welcome.</p>
+        <dl>
+          <dt>Address</dt>
+          <dd>[Street address]<br>[City], Philippines</dd>
+          <dt>Phone</dt>
+          <dd><a href="tel:+630000000000">+63 000 000 0000</a></dd>
+          <dt>Email</dt>
+          <dd><a href="mailto:hello@hugger76.com">hello@hugger76.com</a></dd>
+          <dt>Hours</dt>
+          <dd>Mon – Sat · 9:00 AM – 6:00 PM<br>Sunday · Closed</dd>
+        </dl>
+      </div>
+
+      <div class="reveal" id="book">
+        <div class="section-title" style="text-align:left;margin-bottom:2rem">
+          <span class="eyebrow">Appointments</span>
+          <h2>Book a fitting</h2>
+        </div>
+        <!-- data-email: the address that receives booking requests -->
+        <form class="form" id="booking-form" data-email="hello@hugger76.com" novalidate>
+          <div><label for="name">Full name</label><input id="name" name="name" required autocomplete="name"></div>
+          <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
+          <div class="full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+          <div class="full"><label for="service">Service</label>
+            <select id="service" name="service" required>
+              <option value="">Choose a service…</option>
+              <option>Bespoke suit / blazer</option>
+              <option>Barong Tagalog</option>
+              <option>Filipiniana / women's tailoring</option>
+              <option>Shirts &amp; trousers</option>
+              <option>Wedding / group order</option>
+              <option>Alterations &amp; repairs</option>
+            </select>
+          </div>
+          <div><label for="date">Preferred date</label><input id="date" name="date" type="date"></div>
+          <div><label for="time">Preferred time</label>
+            <select id="time" name="time">
+              <option value="">Any time</option>
+              <option>Morning (9–12)</option>
+              <option>Afternoon (12–3)</option>
+              <option>Late afternoon (3–6)</option>
+            </select>
+          </div>
+          <div class="full"><label for="message">Tell us about it</label><textarea id="message" name="message" placeholder="Occasion, deadline, fabric ideas…"></textarea></div>
+          <div class="full"><button type="submit" class="btn btn-dark">Request Appointment</button></div>
+          <p class="full form-note">Submitting opens your email app with the details filled in. We'll confirm your slot within one business day.</p>
+          <div class="full form-success" id="form-success">Thank you! Send the email that just opened and we'll be in touch to confirm your fitting.</div>
+        </form>
+      </div>
+    </div>
+
+    <section class="heritage" id="faq">
+      <div class="container">
+        <div class="section-title reveal">
+          <span class="eyebrow">Good to Know</span>
+          <h2>FAQs</h2>
+          <hr class="rule">
+        </div>
+        <!-- TODO: adjust answers to match how your shop works -->
+        <div class="faq reveal">
+          <details><summary>How long does a made-to-measure garment take?</summary><p>Most suits and barong take 2–4 weeks including at least one fitting. Rush orders may be possible — ask us when you book.</p></details>
+          <details><summary>Can I bring my own fabric?</summary><p>Yes. Bring your fabric to the consultation and we'll check that there's enough yardage for the style you want.</p></details>
+          <details><summary>Do you alter clothes you didn't make?</summary><p>Absolutely. We hem, taper, resize and repair clothing from any brand.</p></details>
+          <details><summary>Do you handle wedding entourages and group orders?</summary><p>Yes — we coordinate fabrics and fittings for grooms, groomsmen, families, schools and offices. Book early so we can schedule everyone.</p></details>
+          <details><summary>How do I pay?</summary><p>A deposit is taken when your order is confirmed, with the balance due on pickup. We accept cash, bank transfer and e-wallets.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
