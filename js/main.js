@@ -6,11 +6,15 @@
 const SITE = {
   name: "Hugger Tailoring '76",
   instagram: "https://instagram.com/",   // TODO: your Instagram URL
-  facebook: "https://facebook.com/",     // TODO: your Facebook URL
+  facebook: "https://www.facebook.com/HuggerTailoring76",
+  address: ["Roxas Avenue, Poblacion", "Kalibo, Aklan 5600", "Philippines"],
+  lat: 11.7099317, lng: 122.3669621,
+  mapLink: "https://maps.app.goo.gl/6HNwYVEXYeNgghjY8",
+  phone: "0930 265 2682",
+  hours: [["Mon – Sat", "9:00 AM – 6:00 PM"], ["Sunday", "Closed"]], // TODO: confirm hours
 };
 
 const ICON = {
-  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
   facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>',
@@ -30,15 +34,14 @@ function renderHeader() {
         <div class="brand-text"><strong>HUGGER</strong><span>TAILORING '76</span></div>
       </a>
       <nav class="main-nav" id="main-nav">
-        ${link("men.html", "Men", "men")}
-        ${link("women.html", "Women", "women")}
-        ${link("sale.html", "Sale", "sale")}
+        ${link("uniforms.html", "Uniforms", "uniforms")}
+        ${link("custom.html", "Custom Tailoring", "custom")}
         ${link("about.html", "About", "about")}
         ${link("contact.html", "Contact", "contact")}
         <div class="nav-icons">
-          <a href="contact.html#book" title="Book a fitting" aria-label="Book a fitting">${ICON.calendar}</a>
-          <a href="contact.html#visit" title="Visit the shop" aria-label="Visit the shop">${ICON.pin}</a>
+          <a href="contact.html#location" title="Find our shop" aria-label="Find our shop">${ICON.pin}</a>
         </div>
+        <a href="contact.html#quote" class="btn btn-dark nav-cta">Get a Quote</a>
       </nav>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -55,22 +58,61 @@ function renderFooter() {
       <hr class="rule">
       <div class="footer-grid">
         <div>
-          <a href="contact.html#faq">FAQs</a>
-          <a href="contact.html">Contact Us</a>
-          <a href="contact.html#book">Book a Fitting</a>
+          <a href="uniforms.html#School">School Uniforms</a>
+          <a href="uniforms.html#Medical">Medical Uniforms</a>
+          <a href="uniforms.html#Corporate">Corporate Uniforms</a>
+          <a href="custom.html">Custom Barong &amp; Tailoring</a>
         </div>
         <div>
-          <a href="men.html">Shop Men</a>
-          <a href="women.html">Shop Women</a>
+          <a href="contact.html#quote">Request a Quote</a>
+          <a href="contact.html#faq">FAQs</a>
           <a href="about.html">Our Story</a>
         </div>
         <div class="footer-social">
+          <a href="${SITE.mapLink}" target="_blank" rel="noopener">${ICON.pin} Kalibo, Aklan</a>
           <a href="${SITE.instagram}" target="_blank" rel="noopener">${ICON.instagram} Instagram</a>
           <a href="${SITE.facebook}" target="_blank" rel="noopener">${ICON.facebook} Facebook</a>
         </div>
-        <div class="footer-copy">© ${new Date().getFullYear()}, ${SITE.name}<br><span style="color:var(--muted);font-size:.85rem">Crafted by hand since 1976</span></div>
+        <div class="footer-copy">© ${new Date().getFullYear()}, ${SITE.name}<br><span style="color:var(--muted);font-size:.85rem">Uniform supplier &amp; tailor since 1976</span></div>
       </div>
     </div>`;
+}
+
+/* Location block: any element with class "location-slot" gets the
+   map + address card. Details come from SITE above. */
+function renderLocation() {
+  const { lat, lng } = SITE;
+  const embed = `https://maps.google.com/maps?q=${lat},${lng}&z=17&hl=en&output=embed`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  document.querySelectorAll(".location-slot").forEach(el => {
+    el.innerHTML = `
+      <div class="location reveal">
+        <div class="location-map">
+          <iframe src="${embed}" title="Map to ${SITE.name}" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+        <div class="location-card">
+          <span class="eyebrow">Find Us</span>
+          <h2>Visit the shop</h2>
+          <div class="loc-row">
+            ${ICON.pin}
+            <address><strong>${SITE.name}</strong><br>${SITE.address.join("<br>")}</address>
+          </div>
+          <div class="loc-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <table class="hours">${SITE.hours.map(([d, t]) => `<tr><td>${d}</td><td>${t}</td></tr>`).join("")}</table>
+          </div>
+          <div class="loc-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            <a href="tel:${SITE.phone.replace(/\s/g, "")}">${SITE.phone}</a>
+          </div>
+          <div class="loc-actions">
+            <a class="btn btn-dark" href="${directions}" target="_blank" rel="noopener">Get Directions</a>
+            <a class="btn btn-outline" href="${SITE.mapLink}" target="_blank" rel="noopener">Open in Google Maps</a>
+          </div>
+        </div>
+      </div>`;
+  });
 }
 
 /* Hide <img> tags whose photo hasn't been added yet, so the
@@ -145,54 +187,58 @@ function initReveal() {
   els.forEach(e => io.observe(e));
 }
 
-/* ---------- Collection pages (men / women / sale) ---------- */
+/* ---------- Catalogue pages (uniforms / custom) ---------- */
 function initCollection() {
   const grid = document.getElementById("product-grid");
   if (!grid || typeof PRODUCTS === "undefined") return;
-  const mode = grid.dataset.collection; // men | women | sale
-  const base = PRODUCTS.filter(p => mode === "sale" ? p.sale : p.gender === mode);
+  const mode = grid.dataset.collection; // uniforms | custom
+  const base = PRODUCTS.filter(p => p.collection === mode);
   const filterWrap = document.getElementById("filters");
   const sortSel = document.getElementById("sort");
-  let activeType = "All";
 
-  const types = ["All", ...new Set(base.map(p => p.type))];
+  const types = ["All", ...new Set(base.map(p => p.category))];
+  // Links like uniforms.html#Medical open that filter directly
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  let activeType = types.includes(fromHash) ? fromHash : "All";
+
   filterWrap.innerHTML = types.map(t =>
-    `<button data-type="${t}" class="${t === "All" ? "active" : ""}">${t}</button>`).join("");
+    `<button data-type="${t}" class="${t === activeType ? "active" : ""}">${t}</button>`).join("");
   filterWrap.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     activeType = b.dataset.type;
     filterWrap.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    history.replaceState(null, "", activeType === "All" ? location.pathname : "#" + activeType);
     draw();
   });
   sortSel.addEventListener("change", draw);
 
-  const priceOf = p => p.sale || p.price;
+  const priceOf = p => p.price || Infinity; // quote-only items sort last
   const sorters = {
     featured: (a, b) => a.featured - b.featured,
-    "az": (a, b) => a.name.localeCompare(b.name),
-    "za": (a, b) => b.name.localeCompare(a.name),
-    "low": (a, b) => priceOf(a) - priceOf(b),
-    "high": (a, b) => priceOf(b) - priceOf(a),
-    "new": (a, b) => b.date.localeCompare(a.date),
+    az: (a, b) => a.name.localeCompare(b.name),
+    za: (a, b) => b.name.localeCompare(a.name),
+    low: (a, b) => priceOf(a) - priceOf(b),
+    high: (a, b) => (b.price || 0) - (a.price || 0),
+    new: (a, b) => b.date.localeCompare(a.date),
   };
 
   function draw() {
     const list = base
-      .filter(p => activeType === "All" || p.type === activeType)
+      .filter(p => activeType === "All" || p.category === activeType)
       .sort(sorters[sortSel.value]);
-    if (!list.length) { grid.innerHTML = '<p class="empty">No pieces here yet — check back soon.</p>'; return; }
+    if (!list.length) { grid.innerHTML = '<p class="empty">Nothing here yet — contact us for a quote.</p>'; return; }
     grid.innerHTML = list.map(p => {
-      const priceHtml = !p.price ? "Price on request"
-        : p.sale ? `<s style="color:var(--muted)">${peso(p.price)}</s> &nbsp;${peso(p.sale)}`
-        : `From ${peso(p.price)}`;
+      const priceHtml = p.price
+        ? `From ${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
+        : "Request a quote";
+      const sub = p.note || (mode === "custom" ? "Made to measure" : "Bulk orders");
       return `
-        <a class="card reveal in" href="contact.html?piece=${encodeURIComponent(p.name)}#book">
-          <div class="ph" data-label="${p.type}">
-            ${p.sale ? '<span class="badge">Sale</span>' : ""}
+        <a class="card reveal in" href="contact.html?piece=${encodeURIComponent(p.name)}&type=${mode}#quote">
+          <div class="ph" data-label="${p.category}">
             <img src="images/products/${p.image}" alt="${p.name}" loading="lazy">
           </div>
           <h3>${p.name}</h3>
-          <div class="meta">${p.type} · Made to measure</div>
+          <div class="meta">${p.category} · ${sub}</div>
           <div class="price">${priceHtml}</div>
         </a>`;
     }).join("");
@@ -201,14 +247,24 @@ function initCollection() {
   draw();
 }
 
-/* ---------- Booking form ---------- */
-function initBooking() {
-  const form = document.getElementById("booking-form");
+/* ---------- Quote / fitting form ---------- */
+function initQuoteForm() {
+  const form = document.getElementById("quote-form");
   if (!form) return;
-  const piece = new URLSearchParams(location.search).get("piece");
-  if (piece) form.message.value = `I'm interested in the "${piece}". `;
+  const params = new URLSearchParams(location.search);
+  const piece = params.get("piece");
+  const type = params.get("type");
+  const orgRow = document.getElementById("org-fields");
 
-  // Don't allow dates in the past
+  const setType = t => {
+    form.querySelectorAll('input[name="request"]').forEach(r => (r.checked = r.value === t));
+    orgRow.style.display = t === "uniforms" ? "" : "none";
+  };
+  form.querySelectorAll('input[name="request"]').forEach(r =>
+    r.addEventListener("change", () => setType(r.value)));
+  setType(type === "custom" ? "custom" : "uniforms");
+  if (piece) form.message.value = `I'm interested in: ${piece}. `;
+
   const d = form.querySelector('input[type="date"]');
   if (d) d.min = new Date().toISOString().split("T")[0];
 
@@ -216,23 +272,34 @@ function initBooking() {
     e.preventDefault();
     if (!form.reportValidity()) return;
     const f = Object.fromEntries(new FormData(form));
-    const body =
-      `Name: ${f.name}\nPhone: ${f.phone}\nEmail: ${f.email}\n` +
-      `Service: ${f.service}\nPreferred date: ${f.date || "-"}\nPreferred time: ${f.time || "-"}\n\n${f.message || ""}`;
+    const isBulk = f.request === "uniforms";
+    const lines = [
+      `Request: ${isBulk ? "Bulk uniform quote" : "Custom tailoring / fitting"}`,
+      `Name: ${f.name}`,
+      isBulk && `Organization: ${f.org || "-"}`,
+      isBulk && `Sector: ${f.sector || "-"}`,
+      isBulk && `Estimated quantity: ${f.qty || "-"}`,
+      `Phone: ${f.phone}`,
+      `Email: ${f.email || "-"}`,
+      `Needed by: ${f.date || "-"}`,
+      "",
+      f.message || "",
+    ].filter(l => l !== false);
+    const subject = (isBulk ? "Uniform quote request — " : "Fitting request — ") + (f.org || f.name);
     // Opens the visitor's email app with the request filled in.
-    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Fitting request — " + f.name)}&body=${encodeURIComponent(body)}`;
+    location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     document.getElementById("form-success").classList.add("show");
-    form.reset();
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   renderHeader();
   renderFooter();
+  renderLocation();
   initHeader();
   initSlider();
   initCollection();
-  initBooking();
+  initQuoteForm();
   handleMissingImages();
   initReveal();
 });

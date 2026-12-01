@@ -1,32 +1,33 @@
 # Hugger Tailoring '76 — Website
 
-Static website (HTML/CSS/JS). No build step — open `index.html` in a browser.
+Uniform supplier (schools, hospitals, corporate, hospitality, industrial) and custom tailoring (barong, Filipiniana, suits, alterations).
+Static site (HTML/CSS/JS). No build step — open `index.html` in a browser.
 
 ## Pages
-- `index.html` — home: hero slideshow, Shop Men / Shop Women / Archive Sale tiles, story, services, process
-- `men.html`, `women.html`, `sale.html` — collections with sort + category filter
+- `index.html` — home: hero slideshow, sector tiles, why Hugger, bulk-order process, custom tailoring, client logos
+- `uniforms.html` — uniform catalogue, filter by sector (links like `uniforms.html#Medical` open a filter)
+- `custom.html` — custom tailoring catalogue
 - `about.html` — story, timeline, values
-- `contact.html` — shop details, booking form, FAQs
+- `contact.html` — shop details, quote / fitting request form, FAQs
 
 ## Adding your photos
 Drop photos into `images/` using these exact names; until then a neutral placeholder shows.
 
 | Folder | Files |
 |---|---|
-| `images/hero/` | `hero-1a.jpg`, `hero-1b.jpg`, `hero-2a.jpg`, `hero-2b.jpg`, `hero-3.jpg` (wide), `hero-4a.jpg`, `hero-4b.jpg`, `hero-5.jpg` (wide) |
-| `images/tiles/` | `tile-men.jpg`, `tile-women.jpg`, `tile-sale.jpg` |
-| `images/about/` | `workshop.jpg`, `about-main.jpg` |
-| `images/products/` | names listed in `js/products.js` (e.g. `men-suit-classic.jpg`) |
-
-Portrait photos (4:5) work best for products; landscape or portrait both work for hero slides.
+| `images/hero/` | `hero-1a.jpg`, `hero-1b.jpg`, `hero-2.jpg` (wide), `hero-3a.jpg`, `hero-3b.jpg`, `hero-4a.jpg`, `hero-4b.jpg`, `hero-5.jpg` (wide) |
+| `images/tiles/` | `tile-school.jpg`, `tile-medical.jpg`, `tile-corporate.jpg`, `tile-hospitality.jpg`, `tile-industrial.jpg`, `tile-custom.jpg` |
+| `images/about/` | `workshop.jpg`, `custom.jpg`, `about-main.jpg` |
+| `images/clients/` | `client-1.png` … `client-6.png` (client logos, transparent PNG ideal) |
+| `images/products/` | names listed in `js/products.js` (e.g. `school-polo-blouse.jpg`) |
 
 ## Things to edit
-- **Products & prices:** `js/products.js` (add `sale: 1700` to put an item on the Sale page)
+- **Products / prices:** `js/products.js` (`price: 0` shows "Request a quote")
 - **Address, phone, email, hours:** `contact.html` (marked `TODO`)
-- **Booking email:** `data-email` on the form in `contact.html`
+- **Form email:** `data-email` on the form in `contact.html`
 - **Instagram / Facebook links:** top of `js/main.js`
-- **History timeline:** `about.html`
+- **Timeline years:** `about.html` (`[Year]` placeholders)
 - **Header / footer:** `js/main.js` (shared by every page)
 
 ## Going live
-Upload the whole folder to any static host (Netlify, GitHub Pages, Vercel, Hostinger, cPanel).
+GitHub Pages: repo → Settings → Pages → branch `main`, folder `/ (root)`.

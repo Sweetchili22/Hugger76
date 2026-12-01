@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact &amp; Book a Fitting — Hugger Tailoring '76</title>
-  <meta name="description" content="Book a fitting or get in touch with Hugger Tailoring '76.">
+  <title>Contact &amp; Request a Quote — Hugger Tailoring '76</title>
+  <meta name="description" content="Request a uniform quotation or book a custom tailoring fitting with Hugger Tailoring '76.">
   <link rel="icon" href="images/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,15 +21,15 @@
     </div>
 
     <div class="container contact-grid">
-      <!-- TODO: fill in your real shop details -->
+      <!-- TODO: fill in your real phone / email / hours -->
       <div class="contact-info reveal" id="visit">
-        <h2>Visit the shop</h2>
-        <p>Fittings are by appointment so we can give you our full attention. Walk-ins for alterations are always welcome.</p>
+        <h2>Get in touch</h2>
+        <p>Schools, hospitals and companies: send us a quote request and we'll reply with pricing and lead times. For custom pieces, visit the workshop to get measured.</p>
         <dl>
           <dt>Address</dt>
-          <dd>[Street address]<br>[City], Philippines</dd>
+          <dd><a href="#location">Roxas Avenue, Poblacion<br>Kalibo, Aklan 5600, Philippines</a></dd>
           <dt>Phone</dt>
-          <dd><a href="tel:+630000000000">+63 000 000 0000</a></dd>
+          <dd><a href="tel:+639302652682">0930 265 2682</a></dd>
           <dt>Email</dt>
           <dd><a href="mailto:hello@hugger76.com">hello@hugger76.com</a></dd>
           <dt>Hours</dt>
@@ -37,43 +37,51 @@
         </dl>
       </div>
 
-      <div class="reveal" id="book">
+      <div class="reveal" id="quote">
         <div class="section-title" style="text-align:left;margin-bottom:2rem">
-          <span class="eyebrow">Appointments</span>
-          <h2>Book a fitting</h2>
+          <span class="eyebrow">Quotes &amp; Appointments</span>
+          <h2>Tell us what you need</h2>
         </div>
-        <!-- data-email: the address that receives booking requests -->
-        <form class="form" id="booking-form" data-email="hello@hugger76.com" novalidate>
-          <div><label for="name">Full name</label><input id="name" name="name" required autocomplete="name"></div>
+        <!-- data-email: the address that receives requests -->
+        <form class="form" id="quote-form" data-email="hello@hugger76.com" novalidate>
+          <div class="full toggle" role="radiogroup" aria-label="Request type">
+            <input type="radio" id="req-uniforms" name="request" value="uniforms" checked><label for="req-uniforms">Bulk uniforms</label>
+            <input type="radio" id="req-custom" name="request" value="custom"><label for="req-custom">Custom tailoring</label>
+          </div>
+
+          <div><label for="name">Contact person</label><input id="name" name="name" required autocomplete="name"></div>
           <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
-          <div class="full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
-          <div class="full"><label for="service">Service</label>
-            <select id="service" name="service" required>
-              <option value="">Choose a service…</option>
-              <option>Bespoke suit / blazer</option>
-              <option>Barong Tagalog</option>
-              <option>Filipiniana / women's tailoring</option>
-              <option>Shirts &amp; trousers</option>
-              <option>Wedding / group order</option>
-              <option>Alterations &amp; repairs</option>
-            </select>
+
+          <div id="org-fields">
+            <div class="full"><label for="org">School / hospital / company</label><input id="org" name="org" autocomplete="organization"></div>
+            <div><label for="sector">Sector</label>
+              <select id="sector" name="sector">
+                <option value="">Choose…</option>
+                <option>School</option>
+                <option>Hospital / clinic</option>
+                <option>Corporate / office</option>
+                <option>Hotel / restaurant</option>
+                <option>Industrial / security</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div><label for="qty">Estimated quantity</label><input id="qty" name="qty" type="number" min="1" placeholder="e.g. 150"></div>
           </div>
-          <div><label for="date">Preferred date</label><input id="date" name="date" type="date"></div>
-          <div><label for="time">Preferred time</label>
-            <select id="time" name="time">
-              <option value="">Any time</option>
-              <option>Morning (9–12)</option>
-              <option>Afternoon (12–3)</option>
-              <option>Late afternoon (3–6)</option>
-            </select>
-          </div>
-          <div class="full"><label for="message">Tell us about it</label><textarea id="message" name="message" placeholder="Occasion, deadline, fabric ideas…"></textarea></div>
-          <div class="full"><button type="submit" class="btn btn-dark">Request Appointment</button></div>
-          <p class="full form-note">Submitting opens your email app with the details filled in. We'll confirm your slot within one business day.</p>
-          <div class="full form-success" id="form-success">Thank you! Send the email that just opened and we'll be in touch to confirm your fitting.</div>
+
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+          <div><label for="date">Needed by</label><input id="date" name="date" type="date"></div>
+          <div class="full"><label for="message">Details</label><textarea id="message" name="message" placeholder="Items, colours, logo, sizes, occasion…"></textarea></div>
+          <div class="full"><button type="submit" class="btn btn-dark">Send Request</button></div>
+          <p class="full form-note">Sending opens your email app with the details filled in. You can attach photos, logos or size lists there. We reply within one business day.</p>
+          <div class="full form-success" id="form-success">Thank you! Send the email that just opened and we'll get back to you shortly.</div>
         </form>
       </div>
     </div>
+
+    <!-- LOCATION — details are set in js/main.js (SITE) -->
+    <section id="location" style="padding-top:0">
+      <div class="container location-slot"></div>
+    </section>
 
     <section class="heritage" id="faq">
       <div class="container">
@@ -84,11 +92,13 @@
         </div>
         <!-- TODO: adjust answers to match how your shop works -->
         <div class="faq reveal">
-          <details><summary>How long does a made-to-measure garment take?</summary><p>Most suits and barong take 2–4 weeks including at least one fitting. Rush orders may be possible — ask us when you book.</p></details>
-          <details><summary>Can I bring my own fabric?</summary><p>Yes. Bring your fabric to the consultation and we'll check that there's enough yardage for the style you want.</p></details>
-          <details><summary>Do you alter clothes you didn't make?</summary><p>Absolutely. We hem, taper, resize and repair clothing from any brand.</p></details>
-          <details><summary>Do you handle wedding entourages and group orders?</summary><p>Yes — we coordinate fabrics and fittings for grooms, groomsmen, families, schools and offices. Book early so we can schedule everyone.</p></details>
-          <details><summary>How do I pay?</summary><p>A deposit is taken when your order is confirmed, with the balance due on pickup. We accept cash, bank transfer and e-wallets.</p></details>
+          <details><summary>What is the minimum order for uniforms?</summary><p>We take orders of all sizes. Larger orders get better per-piece pricing — tell us your headcount and we'll quote accordingly.</p></details>
+          <details><summary>How long does a bulk order take?</summary><p>It depends on quantity and styles. After sample approval, most orders are completed within a few weeks. Tell us your deadline when you request a quote.</p></details>
+          <details><summary>Can you measure our students or staff on-site?</summary><p>Yes. We can schedule a measuring day at your school, hospital or office, or work from a size list you provide.</p></details>
+          <details><summary>Can you add our logo?</summary><p>Yes — embroidered or printed logos, name tags, patches and department labels.</p></details>
+          <details><summary>Can we reorder the same uniform next year?</summary><p>Yes. We keep your specifications on file so reorders match in fabric, colour and fit.</p></details>
+          <details><summary>Do you also make individual custom pieces?</summary><p>Yes — barong Tagalog, Filipiniana, suits and alterations. Choose "Custom tailoring" in the form above or visit the shop.</p></details>
+          <details><summary>How do we pay?</summary><p>A down payment confirms the order, with the balance due on delivery or pickup. We can issue quotations and official receipts for institutions.</p></details>
         </div>
       </div>
     </section>
