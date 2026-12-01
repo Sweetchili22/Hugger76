@@ -16,13 +16,25 @@ const SITE = {
 };
 
 /* ---------- Connection to the Hugger management system (Supabase) ----------
-   The publishable key is meant to be public. The database only lets the
-   website ADD orders/quotes (never read them) and READ visible products. */
+   Same project as the management system: URL and publishable key come from
+   js/supabase-config.js, and the Supabase library (supabase-js) is loaded on
+   every page. The database only lets the website ADD orders/quotes
+   (web_orders) and READ visible products (web_products). */
 const DB = {
-  url: "https://gymudxjhzkujdmzkamkm.supabase.co",
-  key: "sb_publishable_tJNDBhAUmXZKpofRgqbb9Q_NKNF5LCB",
+  url: window.SUPABASE_URL || "https://gymudxjhzkujdmzkamkm.supabase.co",
+  key: window.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_tJNDBhAUmXZKpofRgqbb9Q_NKNF5LCB",
 };
 
+// Supabase client (null if the library couldn't load — then we use plain HTTP below)
+const sb = window.supabase?.createClient
+  ? window.supabase.createClient(DB.url, DB.key, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
+
+const withTimeout = (promise, ms) => Promise.race([
+  promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms)),
+]);
+
+// Plain HTTP fallback (Supabase REST API)
 async function dbFetch(path, options = {}, timeoutMs = 8000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -37,8 +49,25 @@ async function dbFetch(path, options = {}, timeoutMs = 8000) {
   } finally { clearTimeout(timer); }
 }
 
-const dbInsert = (table, row) =>
-  dbFetch(table, { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
+/* Save a row, e.g. dbInsert("web_orders", {...}). Throws if it wasn't saved. */
+async function dbInsert(table, row) {
+  if (sb) {
+    const { error } = await withTimeout(sb.from(table).insert(row), 10000);
+    if (error) throw new Error(`${error.code || ""} ${error.message}`);
+    return;
+  }
+  await dbFetch(table, { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
+}
+
+/* Read the products the management system has marked visible */
+async function dbProducts() {
+  if (sb) {
+    const { data, error } = await withTimeout(sb.from("web_products").select("*").order("featured", { ascending: true }), 5000);
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  return (await dbFetch("web_products?select=*&order=featured.asc", {}, 4000)).json();
+}
 
 const newOrderNo = (prefix = "H76") =>
   `${prefix}-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -58,8 +87,7 @@ async function loadProducts() {
   } catch {}
   if (!rows) {
     try {
-      const res = await dbFetch("web_products?select=*&order=featured.asc", {}, 4000);
-      rows = await res.json();
+      rows = await dbProducts();
       try { sessionStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), rows })); } catch {}
     } catch (err) {
       console.info("Using the built-in catalogue (management system not reachable).", err.message);
