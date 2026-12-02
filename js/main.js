@@ -425,7 +425,7 @@ function initCollection() {
     history.replaceState(null, "", activeType === "All" ? location.pathname : "#" + activeType);
     draw();
   });
-  sortSel.addEventListener("change", draw);
+  sortSel?.addEventListener("change", draw);
 
   const priceOf = p => p.price || Infinity; // quote-only items sort last
   const sorters = {
@@ -440,11 +440,11 @@ function initCollection() {
   function draw() {
     const list = base
       .filter(p => activeType === "All" || p.category === activeType)
-      .sort(sorters[sortSel.value]);
+      .sort(sorters[sortSel?.value || "featured"]);
     if (!list.length) { grid.innerHTML = '<p class="empty">Nothing here yet — contact us for a quote.</p>'; return; }
     grid.innerHTML = list.map(p => {
       const uni = p.collection === "uniforms";
-      const priceHtml = uni ? "Contact us"
+      const priceHtml = uni ? 'Contact us <span class="arrow" aria-hidden="true">→</span>'
         : p.price ? `${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
         : "Price on request";
       const sz = p.sizes && p.sizes.length ? p.sizes : SIZE_DEFAULTS[p.collection];

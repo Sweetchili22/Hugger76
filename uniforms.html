@@ -9,38 +9,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261202b">
 </head>
 <body data-page="uniforms">
   <header id="site-header"></header>
 
   <main class="container">
-    <div class="page-head">
-      <h1>Uniforms</h1>
-      <hr class="rule">
-      <p style="max-width:40rem;margin:1.6rem auto 0;color:var(--ink-soft)">Uniforms for schools, hospitals, offices, hotels and industry. Made exclusively for each organisation in your colours and with your logo — contact us or email us to order.</p>
-    </div>
-    <div class="toolbar">
-      <label class="sort">Sort by
-        <select id="sort">
-          <option value="featured">Featured</option>
-          <option value="new">Newest</option>
-          <option value="az">Alphabetically, A–Z</option>
-          <option value="za">Alphabetically, Z–A</option>
-          <option value="low">Price, low to high</option>
-          <option value="high">Price, high to low</option>
-        </select>
-      </label>
+    <h1 class="visually-hidden">Uniforms</h1>
+    <nav class="toolbar" aria-label="Categories">
       <div class="filters" id="filters"></div>
-    </div>
+    </nav>
     <div class="grid" id="product-grid" data-collection="uniforms"></div>
   </main>
 
 
   <footer id="site-footer"></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/products.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/supabase-config.js?v=20261202b"></script>
+  <script src="js/products.js?v=20261202b"></script>
+  <script src="js/main.js?v=20261202b"></script>
 </body>
 </html>

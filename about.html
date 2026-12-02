@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261202b">
 </head>
 <body data-page="about">
   <header id="site-header"></header>
@@ -20,14 +20,12 @@
       <hr class="rule">
     </div>
 
-    <!-- Replace images/about/about-main.jpg with a real photo of the family and sewers (wide, about 16:10) -->
+    <!-- Replace images/about/about-main.jpg with a real photo of the family and sewers (wide, about 16:10; the current photo has its caption built in) -->
     <div class="container">
       <figure class="about-feature reveal">
-        <div class="ph" data-label="Our family and sewers"><img src="images/about/about-main.jpg" alt="The Hugger Tailoring '76 family and sewers in the workshop"></div>
-        <figcaption>
-          <span class="eyebrow">Family-made since 1976</span>
-          <strong>Every piece is sewn with care by our own family of sewers.</strong>
-        </figcaption>
+        <div class="ph" data-label="Our family and sewers"><img src="images/about/about-main.jpg" alt="The Hugger Tailoring '76 family and sewers in aprons and tape measures in the workshop"></div>
+        <!-- The caption is part of the photo; this copy is for screen readers and search engines -->
+        <figcaption class="visually-hidden">Family-made since 1976. Every piece is sewn with care by our humble sewers.</figcaption>
       </figure>
     </div>
 
@@ -46,7 +44,7 @@
 
   <footer id="site-footer"></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/supabase-config.js?v=20261202b"></script>
+  <script src="js/main.js?v=20261202b"></script>
 </body>
 </html>

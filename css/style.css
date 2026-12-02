@@ -823,3 +823,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .pd-sizeinfo { margin: -.6rem 0 1.2rem; }
 .pd-sizeinfo + .pd-note { margin-top: -.4rem; }
 .pd-chart { margin: -.4rem 0 1.8rem; }
+
+/* Product photos: keep faces in view when the photo is taller than the card */
+.card .ph img, .pd-main img, .pd-thumb img, .cart-thumb img, .sum-thumb img { object-position: center top; }
+.card .price .arrow { display: inline-block; transition: transform .25s; }
+.card:hover .price .arrow { transform: translateX(4px); }
+
+/* ---------- Collection pages: filter bar under the menu, bigger cards ---------- */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.toolbar { margin: 0 0 2.2rem; padding: 1.1rem 0 1rem; border-bottom: 1px solid var(--line); }
+.toolbar .filters { gap: 2.6rem; }
+.filters button { position: relative; padding: .3rem 0 .55rem; font-size: .84rem; letter-spacing: .22em; color: var(--ink); }
+.filters button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transition: transform .25s; }
+.filters button.active { color: var(--accent); }
+.filters button.active::after, .filters button:hover::after { transform: scaleX(1); }
+.grid { row-gap: 3.4rem; }
+.card .ph { margin-bottom: 1.2rem; }
+.card h3 { font-weight: 500; font-size: 1.2rem; letter-spacing: .005em; }
+.card .meta { font-size: .95rem; letter-spacing: .02em; margin-top: .25rem; }
+.card .price { margin-top: .55rem; font-size: 1rem; font-weight: 500; }
+@media (max-width: 600px) {
+  .toolbar { margin-bottom: 1.6rem; padding: .6rem 0 .4rem; }
+  .card h3 { font-size: 1.08rem; }
+}
+/* About photo has its caption built in, so keep the whole picture visible on every screen */
+.about-feature .ph { aspect-ratio: 893 / 545; }
+@media (max-width: 760px) { .about-feature .ph { aspect-ratio: 893 / 545; } }
