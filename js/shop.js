@@ -139,19 +139,44 @@ function initCheckout() {
       <span class="choice-price">${d.fee === null ? "To be confirmed" : d.fee ? peso(d.fee) : "Free"}</span>
     </label>`).join("");
   document.getElementById("payment-options").innerHTML = PAY_METHODS.map((m, n) => `
-    <label class="choice">
+    <label class="choice" data-pay="${m.id}">
       <input type="radio" name="payment" value="${m.id}" ${n === 0 ? "checked" : ""}>
       <span class="choice-body"><strong>${m.name}</strong><small>${m.note}</small></span>
     </label>`).join("");
+  // Already paid? Reference number / receipt photo (GCash & bank only)
+  document.getElementById("payment-proof").innerHTML = proofFieldsHtml("co",
+    "Already paid? Add your reference number or a photo of your receipt (optional — you can also send it later).");
 
   const addr = document.getElementById("address-fields");
   const syncDelivery = () => {
     const isDelivery = form.delivery.value === "delivery";
     addr.hidden = !isDelivery;
     addr.querySelectorAll("[data-req]").forEach(i => (i.required = isDelivery));
+    // Cash is for pickup only
+    PAY_METHODS.filter(m => m.pickupOnly).forEach(m => {
+      const label = form.querySelector(`[data-pay="${m.id}"]`);
+      const radio = label.querySelector("input");
+      radio.disabled = isDelivery;
+      label.classList.toggle("is-disabled", isDelivery);
+      label.querySelector("small").textContent = isDelivery
+        ? "Not available for delivery — please choose GCash or bank transfer."
+        : m.note;
+      if (isDelivery && radio.checked) {
+        radio.checked = false;
+        form.querySelector('input[name="payment"]:not(:disabled)').checked = true;
+      }
+    });
+    syncPayment();
     drawSummary();
   };
-  form.addEventListener("change", e => { if (e.target.name === "delivery") syncDelivery(); });
+  const syncPayment = () => {
+    const method = PAY_METHODS.find(m => m.id === form.payment.value);
+    document.getElementById("payment-proof").hidden = !method || method.id === "cash";
+  };
+  form.addEventListener("change", e => {
+    if (e.target.name === "delivery") syncDelivery();
+    if (e.target.name === "payment") syncPayment();
+  });
 
   const d = form.querySelector('input[type="date"]');
   if (d) d.min = new Date().toISOString().split("T")[0];
@@ -182,6 +207,12 @@ function initCheckout() {
     e.preventDefault();
     if (sending || !form.reportValidity()) return;
     const f = Object.fromEntries(new FormData(form));
+    if (f.delivery === "delivery" && PAY_METHODS.find(m => m.id === f.payment)?.pickupOnly) {
+      alert("Cash is only for pickup. Please choose GCash or bank transfer for delivery.");
+      return;
+    }
+    const proof = f.payment === "cash" ? null : readProofFields("co");
+    if (proof && proof.error) { alert(proof.error); return; }
     const t = totals(items, f.delivery);
     const now = new Date();
     const order = {
@@ -202,6 +233,17 @@ function initCheckout() {
     } catch (err) {
       console.warn("Couldn't reach the management system, sending by email instead.", err);
       order.saved = false;
+    }
+    // Payment proof given at checkout (reference no. and/or receipt photo)
+    if (order.saved && proof && (proof.reference || proof.file)) {
+      btn.textContent = "Sending payment proof…";
+      try {
+        await sendPaymentProof({ orderId: order.no, method: order.payment, ...proof });
+        order.proofSent = true;
+      } catch (err) {
+        console.warn("Payment proof not sent.", err);
+        order.proofFailed = true;
+      }
     }
 
     localStorage.setItem("hugger76_last_order", JSON.stringify(order));
@@ -310,6 +352,16 @@ function showConfirmation(o) {
           <p>${pay.note}</p>
           ${!confirmFirst ? `<p class="confirm-amount">Amount: <strong>${peso(o.total)}</strong></p>` : ""}
           <p class="sum-small">Reference: ${o.no}</p>
+          ${pay.id === "cash" ? "" : o.proofSent
+            ? `<p class="proof-ok">✓ Payment proof received — we'll check it and confirm.</p>`
+            : o.saved ? `
+            <div class="proof-box" id="confirm-proof">
+              <h4>Send payment proof</h4>
+              ${o.proofFailed ? `<p class="proof-err">Your payment proof didn't go through — please try again below.</p>` : ""}
+              ${proofFieldsHtml("cf", "After paying, enter your reference number and/or upload a photo of your receipt.")}
+              <button class="btn btn-dark" type="button" id="cf-send">Send payment proof</button>
+              <p class="sum-small">Paying later? Use the <a href="pay.html?order=${encodeURIComponent(o.no)}">Send payment proof</a> page anytime.</p>
+            </div>` : ""}
         </div>
 
         <div class="confirm-box">
@@ -342,6 +394,24 @@ function showConfirmation(o) {
     </div>`;
   handleMissingImages(view);
   window.scrollTo(0, 0);
+
+  document.getElementById("cf-send")?.addEventListener("click", async () => {
+    const proof = readProofFields("cf");
+    if (proof.error) return alert(proof.error);
+    if (!proof.reference && !proof.file) return alert("Enter your reference number or choose a photo of your receipt.");
+    const btn = document.getElementById("cf-send");
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await sendPaymentProof({ orderId: o.no, method: o.payment, ...proof });
+      o.proofSent = true; o.proofFailed = false;
+      localStorage.setItem("hugger76_last_order", JSON.stringify(o));
+      document.getElementById("confirm-proof").outerHTML = `<p class="proof-ok">✓ Payment proof received — we'll check it and confirm.</p>`;
+    } catch (err) {
+      console.warn(err);
+      btn.disabled = false; btn.textContent = "Send payment proof";
+      alert("Sorry, that didn't go through. Please try again, or send it on Messenger.");
+    }
+  });
 
   document.getElementById("copy-order").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(o.text); }

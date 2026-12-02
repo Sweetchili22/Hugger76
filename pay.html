@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send Payment Proof — Hugger Tailoring '76</title>
+  <meta name="description" content="Send your GCash or bank transfer reference number or receipt photo for your Hugger Tailoring '76 order.">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="pay">
+  <header id="site-header"></header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>Send Payment Proof</h1>
+      <hr class="rule">
+      <p class="pay-lead">Paid by GCash or bank transfer? Send us your reference number or a photo of your receipt so we can confirm your payment.</p>
+    </div>
+
+    <div class="pay-page">
+      <form class="pay-form" id="pay-form" novalidate>
+        <div class="form">
+          <div><label for="pay-order">Order number</label><input id="pay-order" required maxlength="40" placeholder="e.g. H76-261201-K7QD" autocomplete="off"></div>
+          <div><label for="pay-name">Your name</label><input id="pay-name" required maxlength="120" autocomplete="name"></div>
+          <div><label for="pay-method">Paid by</label>
+            <select id="pay-method"><option value="gcash">GCash</option><option value="bank">Bank transfer</option></select>
+          </div>
+          <div><label for="pay-amount">Amount paid (₱)</label><input id="pay-amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+        <div id="pay-proof"></div>
+        <p class="pd-error" id="pay-error" hidden></p>
+        <button class="btn btn-dark place-order" type="submit">Send Payment Proof</button>
+        <p class="form-note">Only our staff can see your receipt photo. Your order number is on your confirmation screen and in our message to you.</p>
+      </form>
+
+      <div class="confirm-box pay-done" id="pay-done" hidden>
+        <div class="confirm-check">✓</div>
+        <h2>Thank you!</h2>
+        <p id="pay-done-text">We've received your payment proof and will confirm your payment shortly.</p>
+        <a href="index.html" class="cart-continue">← Back to home</a>
+      </div>
+
+      <aside class="pay-side" id="pay-accounts"></aside>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("pay-form");
+      const params = new URLSearchParams(location.search);
+      const last = JSON.parse(localStorage.getItem("hugger76_last_order") || "null");
+      const order = params.get("order") || (last && last.no) || "";
+      form.querySelector("#pay-order").value = order;
+      if (last && last.no === order) {
+        form.querySelector("#pay-name").value = last.customer?.name || "";
+        if (last.payment === "bank") form.querySelector("#pay-method").value = "bank";
+      }
+      document.getElementById("pay-proof").innerHTML = proofFieldsHtml("pp", "Add your reference number, a photo of your receipt, or both.");
+      document.getElementById("pay-accounts").innerHTML = `<h3 class="side-title">Our accounts</h3>` +
+        PAY_METHODS.filter(m => m.details.length).map(m => `
+          <div class="pay-acct"><strong>${m.name}</strong><ul>${m.details.map(d => `<li>${d}</li>`).join("")}</ul></div>`).join("") +
+        `<p class="sum-small">Cash is accepted on pickup at our Kalibo shop.</p>`;
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const err = document.getElementById("pay-error");
+        const fail = m => { err.textContent = m; err.hidden = false; };
+        err.hidden = true;
+        if (!form.reportValidity()) return;
+        const proof = readProofFields("pp");
+        if (proof.error) return fail(proof.error);
+        if (!proof.reference && !proof.file) return fail("Enter your reference number or choose a photo of your receipt.");
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true; btn.textContent = "Sending…";
+        const orderId = form.querySelector("#pay-order").value.trim().toUpperCase();
+        const amount = form.querySelector("#pay-amount").value;
+        try {
+          await sendPaymentProof({
+            orderId, method: form.querySelector("#pay-method").value, ...proof,
+            note: `From: ${form.querySelector("#pay-name").value.trim()}${amount ? ` · Amount: ₱${amount}` : ""}`,
+          });
+          if (last && last.no === orderId) { last.proofSent = true; localStorage.setItem("hugger76_last_order", JSON.stringify(last)); }
+          form.hidden = true;
+          document.getElementById("pay-done-text").textContent = `We've received your payment proof for ${orderId} and will confirm your payment shortly.`;
+          document.getElementById("pay-done").hidden = false;
+        } catch (e2) {
+          console.warn(e2);
+          btn.disabled = false; btn.textContent = "Send Payment Proof";
+          fail("Sorry, that didn't go through. Please check your connection and try again, or send it to us on Messenger.");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

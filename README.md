@@ -1,6 +1,6 @@
 # Hugger Tailoring '76 — Website
 
-Uniform supplier (schools, hospitals, corporate, hospitality, industrial) and custom tailoring (barong, Filipiniana, suits, alterations).
+Uniform supplier (schools, hospitals, corporate, hospitality, industrial) and custom tailoring (barong, Filipiniana, suits).
 Static site (HTML/CSS/JS). No build step — open `index.html` in a browser.
 
 ## Pages
@@ -17,7 +17,7 @@ Drop photos into `images/` using these exact names; until then a neutral placeho
 |---|---|
 | `images/hero/` | `hero-1a.jpg`, `hero-1b.jpg`, `hero-2.jpg` (wide), `hero-3a.jpg`, `hero-3b.jpg`, `hero-4a.jpg`, `hero-4b.jpg`, `hero-5.jpg` (wide) |
 | `images/tiles/` | `tile-school.jpg`, `tile-medical.jpg`, `tile-corporate.jpg`, `tile-hospitality.jpg`, `tile-industrial.jpg`, `tile-custom.jpg` |
-| `images/about/` | `workshop.jpg`, `custom.jpg`, `about-main.jpg` |
+| `images/about/` | `about-main.jpg` (family & sewers, wide 16:10) |
 | `images/products/` | names listed in `js/products.js` (e.g. `school-polo-blouse.jpg`) |
 
 ## Things to edit

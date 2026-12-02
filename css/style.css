@@ -655,3 +655,111 @@ section { padding: 6.5rem 0; }
   .cart-foot { flex-direction: column-reverse; align-items: stretch; }
   .cart-summary { width: 100%; }
 }
+
+/* ---------- Payment: cash pickup only + payment proof ---------- */
+.choice.is-disabled { cursor: not-allowed; background: #fafafa; }
+.choice.is-disabled .choice-body strong { color: var(--muted); text-decoration: line-through; }
+.choice.is-disabled .choice-body small { color: #a0322b; }
+.choice.is-disabled:hover { background: #fafafa; }
+
+.proof-wrap { border: 1px solid var(--line); border-top: 0; padding: 1.2rem 1.2rem 1.3rem; background: #fcfbf9; }
+.proof-intro { font-size: .86rem; color: var(--ink-soft); margin-bottom: .9rem; }
+.proof-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; align-items: start; }
+.proof-field { display: block; margin: 0; text-transform: none; letter-spacing: 0; }
+.proof-field > span:first-child { display: block; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: .45rem; }
+.proof-field input[type="text"] { width: 100%; font: inherit; font-size: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); background: #fff; }
+.proof-field input[type="text"]:focus { outline: none; border-color: var(--ink); }
+.proof-upload { position: relative; cursor: pointer; }
+.proof-upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 2; }
+.proof-drop {
+  display: grid; justify-items: center; gap: .15rem; padding: .9rem; border: 1.5px dashed var(--line); background: #fff;
+  text-align: center; transition: border-color .2s, background .2s; min-height: 98px; align-content: center;
+}
+.proof-upload:hover .proof-drop, .proof-upload input:focus-visible + .proof-drop { border-color: var(--ink); background: var(--cream); }
+.proof-drop svg { width: 24px; height: 24px; color: var(--accent); }
+.proof-drop b { font-weight: 500; font-size: .9rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proof-drop small { font-size: .75rem; color: var(--muted); }
+.proof-drop.has-file { border-style: solid; border-color: var(--accent); }
+.proof-drop img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); }
+
+.proof-box { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1.2rem; }
+.proof-box h4 { font-weight: 500; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: .6rem; }
+.proof-box .btn { margin: 1rem 0 .6rem; }
+.proof-box a { color: var(--ink); border-bottom: 1px solid var(--line); }
+.confirm-box .proof-ok { margin-top: 1rem; padding: .8rem 1rem; background: #eef6f0; color: #2b6a40; border-left: 2px solid #2b6a40; }
+.confirm-box .proof-err { color: #a0322b; }
+
+/* Send payment proof page */
+.pay-lead { max-width: 36rem; margin: 1.4rem auto 0; color: var(--ink-soft); }
+.pay-page { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; padding: 1rem 0 6rem; align-items: start; }
+.pay-form #pay-proof { margin-top: 1.4rem; }
+.pay-form .pd-error { margin: 1rem 0 0; }
+.pay-side { background: #faf9f6; border: 1px solid var(--line); padding: 1.8rem 2rem; }
+.pay-acct { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.pay-acct strong { font-weight: 500; }
+.pay-acct ul { list-style: none; color: var(--ink-soft); font-size: .92rem; margin-top: .3rem; }
+.pay-side .sum-small { margin-top: 1rem; }
+.pay-done { text-align: center; }
+.pay-done .confirm-check { margin: 0 auto 1rem; }
+.pay-done h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; }
+
+@media (max-width: 860px) {
+  .pay-page { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .proof-fields { grid-template-columns: 1fr; }
+}
+
+/* Uniforms: contact-only (exclusive to each organisation) */
+.pd-exclusive { margin-top: 1.6rem; padding: 1.6rem 1.7rem; background: var(--cream); border-left: 2px solid var(--accent); }
+.pd-exclusive h2 { font-weight: 500; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; margin-bottom: .7rem; }
+.pd-exclusive p { color: var(--ink-soft); font-size: .95rem; }
+.pd-exclusive .pd-actions { margin: 1.3rem 0 1rem; }
+.pd-exclusive .pd-actions .btn { text-align: center; }
+.pd-exclusive-alt { font-size: .88rem; }
+.pd-exclusive-alt a { color: var(--ink); border-bottom: 1px solid var(--line); }
+
+/* Contact page: ways to reach us */
+.contact-lead { max-width: 36rem; margin: 1.4rem auto 0; color: var(--ink-soft); }
+.contact-ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; padding-bottom: 0; }
+.contact-way {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: .45rem;
+  padding: 2.2rem 1.4rem 1.8rem; border: 1px solid var(--line); background: #fff; transition: border-color .2s, background .2s;
+}
+.contact-way:hover { border-color: var(--ink); background: var(--cream); }
+.contact-way svg { width: 30px; height: 30px; color: var(--accent); margin-bottom: .5rem; }
+.contact-way .cw-label { font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: var(--ink-soft); }
+.contact-way strong { font-weight: 500; font-size: 1.08rem; overflow-wrap: anywhere; }
+.contact-way .cw-hours { font-size: .85rem; color: var(--ink-soft); }
+.contact-way .cw-go { margin-top: auto; padding-top: .9rem; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; border-bottom: 1px solid var(--ink); }
+@media (max-width: 1000px) { .contact-ways { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .contact-ways { grid-template-columns: 1fr; } }
+.pd-mguide { margin-top: 1rem; font-size: .88rem; color: var(--ink-soft); text-align: left; }
+.pd-mguide summary { cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.pd-mguide ul { list-style: none; margin: .8rem 0; display: grid; gap: .45rem; }
+.pd-mguide strong { color: var(--ink); font-weight: 500; margin-right: .3rem; }
+
+/* About: featured family / sewers picture */
+.about-feature { position: relative; margin: 0; }
+.about-feature .ph { aspect-ratio: 16 / 10; }
+.about-feature figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 4rem 3rem 2.4rem; color: #fff;
+  background: linear-gradient(to top, rgba(20,16,12,.82) 0%, rgba(20,16,12,.6) 55%, rgba(20,16,12,0) 100%);
+}
+.about-feature figcaption .eyebrow { color: #fff; opacity: .85; }
+.about-feature figcaption strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.2; max-width: 34rem; }
+.about-story { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 4rem 0 6rem; }
+.about-story h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; margin-bottom: 1rem; }
+.about-story p { font-size: 1.08rem; line-height: 1.8; color: var(--ink-soft); }
+@media (max-width: 760px) {
+  .about-story { grid-template-columns: 1fr; gap: 2.4rem; }
+  .about-feature .ph { aspect-ratio: 4 / 3; }
+  .about-feature figcaption { padding: 2.4rem 1.4rem 1.4rem; }
+}
+
+/* Header: cart sits in the nav (where the map pin was); on phones it stays next to the menu button */
+.cart-mobile { display: none; }
+@media (max-width: 860px) {
+  .cart-mobile { display: grid; }
+  .nav-icons .cart-link { display: none; }
+}

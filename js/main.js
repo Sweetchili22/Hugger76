@@ -69,6 +69,61 @@ async function dbProducts() {
   return (await dbFetch("web_products?select=*&order=featured.asc", {}, 4000)).json();
 }
 
+/* ---------- Payment proof: reference number and/or receipt photo ----------
+   Photos go to the private "payment-proofs" storage bucket (the website can
+   upload but never view them); details go to the web_payments table. */
+const PROOF_MAX_MB = 5;
+
+function proofFieldsHtml(p, intro) {
+  return `
+    <p class="proof-intro">${intro}</p>
+    <div class="proof-fields">
+      <label class="proof-field"><span>Reference number</span>
+        <input id="${p}-ref" type="text" inputmode="numeric" maxlength="60" autocomplete="off" placeholder="e.g. 1012 345 678901">
+      </label>
+      <label class="proof-field proof-upload"><span>Receipt photo / screenshot</span>
+        <input id="${p}-file" type="file" accept="image/*">
+        <span class="proof-drop" id="${p}-drop">${ICON.camera}<b>Upload picture</b><small>JPG or PNG, up to ${PROOF_MAX_MB} MB</small></span>
+      </label>
+    </div>`;
+}
+
+document.addEventListener("change", e => {
+  // Show a preview of the chosen receipt photo
+  if (!e.target.matches('.proof-upload input[type="file"]')) return;
+  const drop = e.target.parentElement.querySelector(".proof-drop");
+  const file = e.target.files[0];
+  if (!file) return;
+  drop.innerHTML = `<img src="${URL.createObjectURL(file)}" alt=""><b>${file.name.replace(/[<>&"]/g, "")}</b><small>Tap to change</small>`;
+  drop.classList.add("has-file");
+});
+
+function readProofFields(p) {
+  const reference = (document.getElementById(`${p}-ref`)?.value || "").trim().slice(0, 60);
+  const file = document.getElementById(`${p}-file`)?.files[0] || null;
+  if (file && !file.type.startsWith("image/")) return { error: "Please upload a picture (JPG or PNG) of your receipt." };
+  if (file && file.size > PROOF_MAX_MB * 1024 * 1024) return { error: `That picture is over ${PROOF_MAX_MB} MB. Please choose a smaller one or take a screenshot.` };
+  return { reference, file };
+}
+
+async function sendPaymentProof({ orderId, method = "", reference = "", file = null, note = "" }) {
+  if (!reference && !file) throw new Error("Nothing to send");
+  let proof_path = "";
+  if (file) {
+    if (!sb) throw new Error("Upload unavailable");
+    const ext = (file.name.match(/\.([a-z0-9]{2,5})$/i) || [, "jpg"])[1].toLowerCase();
+    proof_path = `${String(orderId).replace(/[^A-Za-z0-9-]/g, "")}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await withTimeout(
+      sb.storage.from("payment-proofs").upload(proof_path, file, { contentType: file.type, upsert: false }), 60000);
+    if (error) throw new Error(error.message);
+  }
+  await dbInsert("web_payments", {
+    id: newOrderNo("PAY"), order_id: String(orderId).trim().toUpperCase().slice(0, 40),
+    method: String(method).slice(0, 20), reference, proof_path, note: String(note).slice(0, 300),
+    created_at: Date.now(),
+  });
+}
+
 const newOrderNo = (prefix = "H76") =>
   `${prefix}-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
@@ -94,7 +149,10 @@ async function loadProducts() {
       return;
     }
   }
-  if (!Array.isArray(rows) || !rows.length) return;
+  if (!Array.isArray(rows)) return;
+  // Alterations is no longer offered online, even if the database still lists it.
+  rows = rows.filter(r => String(r.category || "").toLowerCase() !== "alterations");
+  if (!rows.length) return;
   PRODUCTS.length = 0;
   rows.forEach(r => PRODUCTS.push({
     id: r.id, collection: r.collection, category: r.category, name: r.name,
@@ -117,9 +175,9 @@ const PAY_METHODS = [
   { id: "bank", short: "Bank Transfer", name: "Bank transfer",
     details: ["Bank: [Bank name]", "Account name: [Account Name]", "Account number: [0000 0000 0000]"],
     note: "Transfer the amount, then send a photo of your deposit slip or screenshot with your order number." },
-  { id: "cash", short: "Cash", name: "Cash on pickup / delivery",
+  { id: "cash", short: "Cash (pickup)", name: "Cash on pickup", pickupOnly: true,
     details: [],
-    note: "Pay in cash when you pick up your order at our shop, or upon delivery." },
+    note: "Pay in cash when you pick up your order at our Kalibo shop. Not available for delivery." },
 ];
 
 /* Delivery options shown at checkout. fee: null = "to be confirmed". */
@@ -161,6 +219,7 @@ function itemSummary(i) {
 }
 
 const ICON = {
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   tape: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="1.5"/><path d="M15 12h6v4h-6M17 12v2M19 12v2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -187,12 +246,14 @@ function renderHeader() {
         ${link("about.html", "About", "about")}
         ${link("contact.html", "Contact", "contact")}
         <div class="nav-icons">
-          <a href="contact.html#location" title="Find our shop" aria-label="Find our shop">${ICON.pin}</a>
+          <a href="cart.html" class="cart-link${page === "cart" ? " active" : ""}" title="Cart" aria-label="Cart">
+            ${ICON.bag}<span class="cart-count" hidden>0</span>
+          </a>
         </div>
-        <a href="contact.html#quote" class="btn btn-dark nav-cta">Get a Quote</a>
+        <a href="contact.html" class="btn btn-dark nav-cta">Contact Us</a>
       </nav>
       <div class="header-actions">
-        <a href="cart.html" class="cart-link${page === "cart" ? " active" : ""}" aria-label="Cart">
+        <a href="cart.html" class="cart-link cart-mobile${page === "cart" ? " active" : ""}" aria-label="Cart">
           ${ICON.bag}<span class="cart-count" hidden>0</span>
         </a>
         <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
@@ -218,9 +279,8 @@ function renderFooter() {
           <a href="custom.html">Custom Barong &amp; Tailoring</a>
         </div>
         <div>
-          <a href="contact.html#quote">Request a Quote</a>
-          <a href="contact.html#measure">How to Measure</a>
-          <a href="contact.html#faq">FAQs</a>
+          <a href="contact.html">Contact Us</a>
+          <a href="pay.html">Send Payment Proof</a>
           <a href="about.html">About Us</a>
         </div>
         <div class="footer-social">
@@ -383,11 +443,13 @@ function initCollection() {
       .sort(sorters[sortSel.value]);
     if (!list.length) { grid.innerHTML = '<p class="empty">Nothing here yet — contact us for a quote.</p>'; return; }
     grid.innerHTML = list.map(p => {
-      const priceHtml = p.price
-        ? `From ${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
+      const uni = p.collection === "uniforms";
+      const priceHtml = uni ? "Contact us"
+        : p.price ? `From ${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
         : "Request a quote";
       const ready = (p.sizes || SIZE_DEFAULTS[p.collection]).length > 0;
-      const sub = ready && p.custom !== false ? "Ready-made & custom-made"
+      const sub = uni ? "Exclusive · Contact to order"
+        : ready && p.custom !== false ? "Ready-made & custom-made"
         : ready ? "Ready-made" : "Custom-made";
       return `
         <a class="card reveal in" href="product.html?id=${p.id}">
@@ -452,10 +514,23 @@ function initProduct() {
 
       <div class="pd-info">
         <h1>${p.name}</h1>
-        <div class="pd-price">${priceHtml}</div>
-        <p class="pd-sub">${hasReady && hasCustom ? "Ready-made sizes available · Custom-made on request" : hasReady ? "Ready-made sizes available" : "Custom-made to your measurements"}${isUniform ? " · Bulk &amp; single orders" : ""}</p>
+        <div class="pd-price">${isUniform ? "Contact us for pricing" : priceHtml}</div>
+        <p class="pd-sub">${isUniform ? "Exclusive to your school, hospital or company" : hasReady && hasCustom ? "Ready-made sizes available · Custom-made on request" : hasReady ? "Ready-made sizes available" : "Custom-made to your measurements"}</p>
         <hr class="rule">
 
+        ${isUniform ? `
+        <div class="pd-exclusive">
+          <h2>Made exclusively for your organisation</h2>
+          <p>Our uniforms carry your institution's logo, colours and design, so we don't sell them openly online. To order, contact us or send us an email. Tell us your organisation, the styles you need and how many, and we'll get back to you with a quotation.</p>
+          <div class="pd-actions">
+            <a class="btn btn-dark" href="contact.html">Contact Us</a>
+            <a class="btn btn-outline" href="mailto:${SITE.email}?subject=${encodeURIComponent("Uniform inquiry: " + p.name)}">Email Us</a>
+          </div>
+          <p class="pd-exclusive-alt">
+            <a href="tel:${SITE.phone.replace(/\s/g, "")}">Call ${SITE.phone}</a> ·
+            <a href="https://m.me/${fbPage}" target="_blank" rel="noopener">Message us on Facebook</a>
+          </p>
+        </div>` : `
         ${hasReady && hasCustom ? `
         <div class="pd-label">Option</div>
         <div class="pd-options" id="pd-options" role="radiogroup" aria-label="Option">
@@ -502,8 +577,11 @@ function initProduct() {
                   <input type="number" inputmode="decimal" min="0" step="0.25" data-key="${k}" placeholder="—">
                 </label>`).join("")}
             </div>
-            <p class="pd-note pd-mhelp">Not sure how? See our <a href="contact.html#measure" target="_blank">How to Measure guide</a>.
-              ${isUniform ? "<br>Ordering for a group? Send a size list per person by email or Messenger." : ""}</p>
+            <details class="pd-mguide">
+              <summary>Not sure how? How to measure</summary>
+              <ul>${mKeys.map(k => `<li><strong>${MEASUREMENTS[k][0]}</strong> ${MEASUREMENTS[k][1]}</li>`).join("")}</ul>
+              <p>Use a soft tape measure, wear light clothing, keep the tape snug but not tight, and measure twice.</p>
+            </details>
             <p class="pd-error" id="pd-merror" hidden>Please enter at least your main measurements.</p>
           </div>
         </div>
@@ -523,10 +601,9 @@ function initProduct() {
           <span>Pay with</span>
           <div class="pay-chips">${PAY_METHODS.map(m => `<span class="pay-chip">${m.short}</span>`).join("")}</div>
           <div class="pd-alt">
-            ${isUniform ? `<a href="contact.html?piece=${encodeURIComponent(p.name)}&type=uniforms#quote">Bulk order? Request a quote</a> · ` : ""}
             <a href="https://m.me/${fbPage}" target="_blank" rel="noopener">Questions? Message us</a>
           </div>
-        </div>
+        </div>`}
 
         <dl class="pd-details">
           ${p.note ? `<div><dt>Highlights:</dt> <dd>${p.note}.</dd></div>` : ""}
@@ -558,6 +635,20 @@ function initProduct() {
   });
   updateThumbRow();
   main.addEventListener("error", () => (main.style.display = "none"));
+
+  // You may also like: same category first, then same collection
+  const others = PRODUCTS.filter(x => x.id !== p.id && x.collection === p.collection);
+  const related = [...others.filter(x => x.category === p.category), ...others.filter(x => x.category !== p.category)].slice(0, 4);
+  document.getElementById("related").innerHTML = related.map(x => `
+    <a class="card" href="product.html?id=${x.id}">
+      <div class="ph" data-label="${x.category}"><img src="${imgSrc(x.image)}" alt="${x.name}" loading="lazy"></div>
+      <h3>${x.name}</h3>
+      <div class="price">${x.collection === "uniforms" ? "Contact us" : x.price ? "From " + peso(x.price) : "Request a quote"}</div>
+    </a>`).join("");
+  handleMissingImages(document.getElementById("related"));
+
+  // Uniforms are contact-only: no sizes, cart or checkout
+  if (isUniform) return;
 
   // Ready-made / custom-made toggle
   let option = hasReady ? "ready" : "custom";
@@ -640,17 +731,6 @@ function initProduct() {
     Cart.add(item);
     location.href = "checkout.html";
   });
-
-  // You may also like: same category first, then same collection
-  const others = PRODUCTS.filter(x => x.id !== p.id && x.collection === p.collection);
-  const related = [...others.filter(x => x.category === p.category), ...others.filter(x => x.category !== p.category)].slice(0, 4);
-  document.getElementById("related").innerHTML = related.map(x => `
-    <a class="card" href="product.html?id=${x.id}">
-      <div class="ph" data-label="${x.category}"><img src="${imgSrc(x.image)}" alt="${x.name}" loading="lazy"></div>
-      <h3>${x.name}</h3>
-      <div class="price">${x.price ? "From " + peso(x.price) : "Request a quote"}</div>
-    </a>`).join("");
-  handleMissingImages(document.getElementById("related"));
 }
 
 /* ---------- How to Measure guide (contact page) ---------- */

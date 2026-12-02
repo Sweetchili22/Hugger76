@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact &amp; Request a Quote — Hugger Tailoring '76</title>
-  <meta name="description" content="Request a uniform quotation or book a custom tailoring fitting with Hugger Tailoring '76.">
+  <title>Contact Us — Hugger Tailoring '76</title>
+  <meta name="description" content="Call, message or email Hugger Tailoring '76, or visit our shop on Roxas Avenue, Poblacion, Kalibo, Aklan.">
   <link rel="icon" href="images/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,109 +18,41 @@
     <div class="container page-head">
       <h1>Contact Us</h1>
       <hr class="rule">
+      <p class="contact-lead">For uniform orders and custom tailoring, reach us any of these ways or visit our shop in Kalibo.</p>
     </div>
 
-    <div class="container contact-grid">
-      <!-- TODO: fill in your real phone / email / hours -->
-      <div class="contact-info reveal" id="visit">
-        <h2>Get in touch</h2>
-        <p>Schools, hospitals and companies: send us a quote request and we'll reply with pricing and lead times. For custom-made pieces, we can measure you at the shop, or you can <a href="#measure" style="border-bottom:1px solid var(--line)">send us your measurements</a>.</p>
-        <dl>
-          <dt>Address</dt>
-          <dd><a href="#location">Roxas Avenue, Poblacion<br>Kalibo, Aklan 5600, Philippines</a></dd>
-          <dt>Phone</dt>
-          <dd><a href="tel:+639302652682">0930 265 2682</a></dd>
-          <dt>Email</dt>
-          <dd><a href="mailto:hello@hugger76.com">hello@hugger76.com</a></dd>
-          <dt>Hours</dt>
-          <dd>Mon – Sat · 9:00 AM – 6:00 PM<br>Sunday · Closed</dd>
-        </dl>
-      </div>
-
-      <div class="reveal" id="quote">
-        <div class="section-title" style="text-align:left;margin-bottom:2rem">
-          <span class="eyebrow">Quotes &amp; Appointments</span>
-          <h2>Tell us what you need</h2>
-        </div>
-        <!-- data-email: the address that receives requests -->
-        <form class="form" id="quote-form" data-email="hello@hugger76.com" novalidate>
-          <div class="full toggle" role="radiogroup" aria-label="Request type">
-            <input type="radio" id="req-uniforms" name="request" value="uniforms" checked><label for="req-uniforms">Bulk uniforms</label>
-            <input type="radio" id="req-custom" name="request" value="custom"><label for="req-custom">Custom tailoring</label>
-          </div>
-
-          <div><label for="name">Contact person</label><input id="name" name="name" required autocomplete="name"></div>
-          <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
-
-          <div id="org-fields">
-            <div class="full"><label for="org">School / hospital / company</label><input id="org" name="org" autocomplete="organization"></div>
-            <div><label for="sector">Sector</label>
-              <select id="sector" name="sector">
-                <option value="">Choose…</option>
-                <option>School</option>
-                <option>Hospital / clinic</option>
-                <option>Corporate / office</option>
-                <option>Hotel / restaurant</option>
-                <option>Industrial / security</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div><label for="qty">Estimated quantity</label><input id="qty" name="qty" type="number" min="1" placeholder="e.g. 150"></div>
-          </div>
-
-          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
-          <div><label for="date">Needed by</label><input id="date" name="date" type="date"></div>
-          <div class="full"><label for="message">Details</label><textarea id="message" name="message" placeholder="Items, colours, logo, sizes, occasion…"></textarea></div>
-          <div class="full"><button type="submit" class="btn btn-dark">Send Request</button></div>
-          <p class="full form-note">Your request goes straight to our shop. Have photos, logos or size lists? Send them on Messenger after. We reply within one business day.</p>
-          <div class="full form-success" id="form-success">Thank you! Send the email that just opened and we'll get back to you shortly.</div>
-        </form>
-      </div>
+    <!-- TODO: replace the email with your real business email -->
+    <div class="container contact-ways" id="quote">
+      <a class="contact-way" href="tel:+639302652682">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        <span class="cw-label">Call or text</span>
+        <strong>0930 265 2682</strong>
+        <span class="cw-go">Call now</span>
+      </a>
+      <a class="contact-way" href="https://m.me/HuggerTailoring76" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.3S17 3 12 3z"/><path d="M7.5 13.5l3-3.2 2.2 2.2 3.8-3.5-3 3.2-2.2-2.2z"/></svg>
+        <span class="cw-label">Facebook Messenger</span>
+        <strong>Hugger Tailoring '76</strong>
+        <span class="cw-go">Message us</span>
+      </a>
+      <a class="contact-way" href="mailto:hello@hugger76.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>
+        <span class="cw-label">Email</span>
+        <strong>hello@hugger76.com</strong>
+        <span class="cw-go">Send an email</span>
+      </a>
+      <a class="contact-way" href="#location">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span class="cw-label">Visit the shop</span>
+        <strong>Roxas Avenue, Poblacion, Kalibo</strong>
+        <span class="cw-hours">Mon – Sat · 9:00 AM – 6:00 PM<br>Sunday · Closed</span>
+        <span class="cw-go">See the map</span>
+      </a>
     </div>
 
     <!-- LOCATION — details are set in js/main.js (SITE) -->
-    <!-- HOW TO MEASURE — list comes from MEASUREMENTS in js/products.js -->
-    <section class="heritage" id="measure">
-      <div class="container">
-        <div class="section-title reveal">
-          <span class="eyebrow">Custom-Made</span>
-          <h2>How to measure</h2>
-          <hr class="rule">
-          <p class="measure-intro">Come to our shop and we'll measure you — or measure yourself at home and send the numbers with your order.</p>
-        </div>
-        <div class="measure-ways reveal">
-          <div><h3>We measure you</h3><p>Visit our Kalibo shop, or for schools, hospitals and offices we can schedule an on-site measuring day.</p></div>
-          <div><h3>Send your measurements</h3><p>Enter them on any product page under <em>Custom-made</em>, or send them by email or Messenger. Groups can send one size list per person.</p></div>
-        </div>
-        <ol class="measure-list reveal" id="measure-guide"></ol>
-        <div class="measure-tips reveal">
-          <strong>Tips:</strong> use a soft tape measure · wear light clothing · keep the tape snug but not tight · have someone help you · measure twice.
-        </div>
-      </div>
-    </section>
-
     <section id="location">
       <div class="container location-slot"></div>
-    </section>
-
-    <section class="heritage" id="faq">
-      <div class="container">
-        <div class="section-title reveal">
-          <span class="eyebrow">Good to Know</span>
-          <h2>FAQs</h2>
-          <hr class="rule">
-        </div>
-        <!-- TODO: adjust answers to match how your shop works -->
-        <div class="faq reveal">
-          <details><summary>What is the minimum order for uniforms?</summary><p>We take orders of all sizes. Larger orders get better per-piece pricing — tell us your headcount and we'll quote accordingly.</p></details>
-          <details><summary>How long does a bulk order take?</summary><p>It depends on quantity and styles. After sample approval, most orders are completed within a few weeks. Tell us your deadline when you request a quote.</p></details>
-          <details><summary>Can you measure our students or staff on-site?</summary><p>Yes. We can schedule a measuring day at your school, hospital or office, or work from a size list you provide.</p></details>
-          <details><summary>Can you add our logo?</summary><p>Yes — embroidered or printed logos, name tags, patches and department labels.</p></details>
-          <details><summary>Can we reorder the same uniform next year?</summary><p>Yes. We keep your specifications on file so reorders match in fabric, colour and fit.</p></details>
-          <details><summary>Do you also make individual custom pieces?</summary><p>Yes — barong Tagalog, Filipiniana, suits and alterations. Choose "Custom tailoring" in the form above or visit the shop.</p></details>
-          <details><summary>How do we pay?</summary><p>A down payment confirms the order, with the balance due on delivery or pickup. We can issue quotations and official receipts for institutions.</p></details>
-        </div>
-      </div>
     </section>
   </main>
 

@@ -55,7 +55,6 @@ const PRODUCTS = [
   { id: "f2", measure: "dress", collection: "custom", category: "Filipiniana", name: "Butterfly-Sleeve Terno Dress",    price: 16500, image: "custom-terno.jpg",         featured: 6, date: "2026-08-11" },
   { id: "t1", measure: "full", collection: "custom", category: "Suits",       name: "Made-to-Measure Suit",            price: 18500, image: "custom-suit.jpg",          featured: 5, date: "2026-10-01", sizes: [] },
   { id: "t2", measure: "full", collection: "custom", category: "Suits",       name: "Wedding Entourage Sets",          price: 0,     image: "custom-entourage.jpg",     featured: 7, date: "2026-05-10", sizes: [] },
-  { id: "t3", measure: "none", collection: "custom", category: "Alterations", name: "Alterations & Repairs",           price: 0,     image: "custom-alterations.jpg",   featured: 8, date: "2026-04-01", sizes: [] },
 ];
 
 const peso = n => "₱" + n.toLocaleString("en-PH");
