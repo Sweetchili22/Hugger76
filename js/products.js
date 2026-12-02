@@ -47,14 +47,14 @@ const PRODUCTS = [
   { id: "i1", measure: "full", collection: "uniforms", category: "Industrial", name: "Work Shirts & Coveralls",     price: 0, image: "industrial-coverall.jpg",  featured: 5,  date: "2026-10-30", note: "Reflective tape options" },
   { id: "i2", measure: "full", collection: "uniforms", category: "Industrial", name: "Security Guard Uniforms",     price: 0, image: "industrial-security.jpg",  featured: 10, date: "2026-07-19", note: "Patches & badges sewn on" },
 
-  // ----- CUSTOM TAILORING -----
+  // ----- MEN & WOMEN (sold in sizes) -----
   { id: "b1", measure: "top", collection: "custom", category: "Barong",      name: "Piña Barong Tagalog",             price: 14500, image: "custom-barong-pina.jpg",   featured: 1, date: "2026-09-12", soldOut: ["2XL"] },
   { id: "b2", measure: "top", collection: "custom", category: "Barong",      name: "Jusi Barong, Hand-Embroidered",   price: 9800,  image: "custom-barong-jusi.jpg",   featured: 2, date: "2026-08-20" },
   { id: "b3", measure: "top", collection: "custom", category: "Barong",      name: "Linen Polo Barong",               price: 4200,  image: "custom-polo-barong.jpg",   featured: 4, date: "2026-11-02" },
   { id: "f1", measure: "top", collection: "custom", category: "Filipiniana", name: "Modern Filipiniana Top",          price: 6800,  image: "custom-filipiniana.jpg",   featured: 3, date: "2026-10-05" },
   { id: "f2", measure: "dress", collection: "custom", category: "Filipiniana", name: "Butterfly-Sleeve Terno Dress",    price: 16500, image: "custom-terno.jpg",         featured: 6, date: "2026-08-11" },
-  { id: "t1", measure: "full", collection: "custom", category: "Suits",       name: "Made-to-Measure Suit",            price: 18500, image: "custom-suit.jpg",          featured: 5, date: "2026-10-01", sizes: [] },
-  { id: "t2", measure: "full", collection: "custom", category: "Suits",       name: "Wedding Entourage Sets",          price: 0,     image: "custom-entourage.jpg",     featured: 7, date: "2026-05-10", sizes: [] },
+  { id: "t1", measure: "full", collection: "custom", category: "Suits",       name: "Classic Suit",                    price: 18500, image: "custom-suit.jpg",          featured: 5, date: "2026-10-01" },
+  { id: "t2", measure: "full", collection: "custom", category: "Suits",       name: "Wedding Entourage Sets",          price: 0,     image: "custom-entourage.jpg",     featured: 7, date: "2026-05-10" },
 ];
 
 const peso = n => "₱" + n.toLocaleString("en-PH");
@@ -74,12 +74,47 @@ const DETAIL_DEFAULTS = {
     "Lead time": "Depends on quantity — tell us your deadline when you request a quote.",
   },
   custom: {
-    Fabric: "Choose from our fabrics in the shop, or bring your own.",
-    Fit: "Ready-made in standard sizes, or custom-made from your own measurements with a fitting before finishing.",
+    Fabric: "Quality fabrics chosen for comfort and a clean finish.",
+    Sizes: "S, M, L, XL and 2XL. Not sure of your size? Visit our Kalibo shop to try one on.",
     Care: "Dry clean or gentle hand wash. Do not bleach. Iron on low to medium heat.",
-    "Lead time": "Usually a few weeks including fittings. Rush orders on request.",
   },
 };
+
+/* ---------- Size charts (Men & Women) ----------
+   Measurements in inches for each size: [value per column].
+   TODO: replace these sample numbers with your actual measurements.
+   A product can also have its own chart: sizeChart: { cols: [...], rows: { S: [...], ... } } */
+const SIZE_CHARTS = {
+  barong: {
+    cols: ["Chest", "Shoulder", "Length", "Sleeve"],
+    rows: { S: [38, 17, 28, 24], M: [40, 17.5, 29, 24.5], L: [42, 18, 30, 25], XL: [44, 18.5, 31, 25.5], "2XL": [46, 19, 32, 26] },
+  },
+  poloBarong: {
+    cols: ["Chest", "Shoulder", "Length", "Sleeve"],
+    rows: { S: [38, 17, 27, 8], M: [40, 17.5, 28, 8.5], L: [42, 18, 29, 9], XL: [44, 18.5, 30, 9], "2XL": [46, 19, 31, 9.5] },
+  },
+  filipinianaTop: {
+    cols: ["Bust", "Waist", "Shoulder", "Length"],
+    rows: { S: [33, 27, 14, 20], M: [35, 29, 14.5, 21], L: [37, 31, 15, 22], XL: [39, 33, 15.5, 23], "2XL": [41, 35, 16, 24] },
+  },
+  dress: {
+    cols: ["Bust", "Waist", "Hip", "Length"],
+    rows: { S: [33, 27, 36, 58], M: [35, 29, 38, 59], L: [37, 31, 40, 60], XL: [39, 33, 42, 60], "2XL": [41, 35, 44, 61] },
+  },
+  suit: {
+    cols: ["Chest", "Waist", "Jacket length", "Pants length"],
+    rows: { S: [38, 30, 29, 40], M: [40, 32, 30, 41], L: [42, 34, 30.5, 41.5], XL: [44, 36, 31, 42], "2XL": [46, 38, 31.5, 42.5] },
+  },
+};
+function sizeChartFor(p) {
+  if (p.sizeChart && p.sizeChart.cols) return p.sizeChart;
+  if (p.collection !== "custom") return null;
+  if (p.category === "Suits") return SIZE_CHARTS.suit;
+  if (p.measure === "dress") return SIZE_CHARTS.dress;
+  if (p.category === "Filipiniana") return SIZE_CHARTS.filipinianaTop;
+  if (p.category === "Barong") return /polo/i.test(p.name) ? SIZE_CHARTS.poloBarong : SIZE_CHARTS.barong;
+  return null;
+}
 
 const CATEGORY_DETAILS = {
   Medical: { Fabric: "Easy-care, breathable fabrics that hold up to frequent washing." },

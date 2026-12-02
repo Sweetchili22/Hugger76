@@ -213,7 +213,7 @@ function updateCartBadge() {
 
 /* Shared description of one cart line, used in cart, checkout and the order message */
 function itemSummary(i) {
-  const parts = [i.option === "ready" ? `Ready-made${i.size ? ", size " + i.size : ""}` : "Custom-made"];
+  const parts = [i.option === "ready" ? (i.size ? "Size " + i.size : "Ready-made") : "Custom-made"];
   if (i.option === "custom") parts.push(i.measurements ? "measurements sent" : "measure at shop");
   return parts.join(" · ");
 }
@@ -242,7 +242,7 @@ function renderHeader() {
       </a>
       <nav class="main-nav" id="main-nav">
         ${link("uniforms.html", "Uniforms", "uniforms")}
-        ${link("custom.html", "Custom Tailoring", "custom")}
+        ${link("custom.html", "Men &amp; Women", "custom")}
         ${link("about.html", "About", "about")}
         ${link("contact.html", "Contact", "contact")}
         <div class="nav-icons">
@@ -276,7 +276,7 @@ function renderFooter() {
           <a href="uniforms.html#School">School Uniforms</a>
           <a href="uniforms.html#Medical">Medical Uniforms</a>
           <a href="uniforms.html#Corporate">Corporate Uniforms</a>
-          <a href="custom.html">Custom Barong &amp; Tailoring</a>
+          <a href="custom.html">Men &amp; Women</a>
         </div>
         <div>
           <a href="contact.html">Contact Us</a>
@@ -445,12 +445,10 @@ function initCollection() {
     grid.innerHTML = list.map(p => {
       const uni = p.collection === "uniforms";
       const priceHtml = uni ? "Contact us"
-        : p.price ? `From ${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
-        : "Request a quote";
-      const ready = (p.sizes || SIZE_DEFAULTS[p.collection]).length > 0;
-      const sub = uni ? "Exclusive · Contact to order"
-        : ready && p.custom !== false ? "Ready-made & custom-made"
-        : ready ? "Ready-made" : "Custom-made";
+        : p.price ? `${peso(p.price)}${p.unit ? " / " + p.unit : ""}`
+        : "Price on request";
+      const sz = p.sizes && p.sizes.length ? p.sizes : SIZE_DEFAULTS[p.collection];
+      const sub = uni ? "Exclusive · Contact to order" : `Sizes ${sz[0]}–${sz[sz.length - 1]}`;
       return `
         <a class="card reveal in" href="product.html?id=${p.id}">
           <div class="ph" data-label="${p.category}">
@@ -486,19 +484,21 @@ function initProduct() {
   const ext = (p.image.match(/\.[^.]+$/) || [".jpg"])[0];
   const isUrl = /^https?:/.test(p.image);
   const photos = [p.image, ...(p.gallery && p.gallery.length ? p.gallery : isUrl ? [] : [2, 3, 4, 5].map(n => `${base}-${n}${ext}`))].filter(Boolean);
-  const sizes = p.sizes || SIZE_DEFAULTS[p.collection];
+  // Men & Women pieces are sold in sizes only (no custom-made option)
+  const sizes = p.sizes && p.sizes.length ? p.sizes : SIZE_DEFAULTS[p.collection];
   const soldOut = p.soldOut || [];
   const hasReady = sizes.length > 0;
-  const hasCustom = p.custom !== false;
+  const hasCustom = isUniform && p.custom !== false;
   const firstAvail = sizes.find(s => !soldOut.includes(s));
   const mKeys = MEASURE_SETS[p.measure || "full"] || [];
+  const chart = isUniform ? null : sizeChartFor(p);
   const details = { ...DETAIL_DEFAULTS[p.collection], ...(CATEGORY_DETAILS[p.category] || {}), ...(p.details || {}) };
-  const priceHtml = p.price ? `From ${peso(p.price)}${p.unit ? " / " + p.unit : ""}` : "Price on quotation";
+  const priceHtml = p.price ? `${peso(p.price)}${p.unit ? " / " + p.unit : ""}` : "Price on request";
   const pageUrl = encodeURIComponent(location.href.startsWith("http") ? location.href : "");
   const fbPage = SITE.facebook.replace(/\/$/, "").split("/").pop();
 
   root.innerHTML = `
-    <nav class="crumbs"><a href="index.html">Home</a> / <a href="${backHref}">${isUniform ? "Uniforms" : "Custom Tailoring"}</a> / <span>${p.name}</span></nav>
+    <nav class="crumbs"><a href="index.html">Home</a> / <a href="${backHref}">${isUniform ? "Uniforms" : "Men &amp; Women"}</a> / <span>${p.name}</span></nav>
     <div class="pd">
       <div class="pd-gallery">
         <div class="ph pd-main" data-label="${p.category}">
@@ -515,7 +515,7 @@ function initProduct() {
       <div class="pd-info">
         <h1>${p.name}</h1>
         <div class="pd-price">${isUniform ? "Contact us for pricing" : priceHtml}</div>
-        <p class="pd-sub">${isUniform ? "Exclusive to your school, hospital or company" : hasReady && hasCustom ? "Ready-made sizes available · Custom-made on request" : hasReady ? "Ready-made sizes available" : "Custom-made to your measurements"}</p>
+        <p class="pd-sub">${isUniform ? "Exclusive to your school, hospital or company" : `Available in sizes ${sizes[0]}–${sizes[sizes.length - 1]}`}</p>
         <hr class="rule">
 
         ${isUniform ? `
@@ -544,10 +544,22 @@ function initProduct() {
             ${sizes.map(s => {
               const out = soldOut.includes(s);
               const on = s === firstAvail;
-              return `<button role="radio" aria-checked="${on}" class="${on ? "active" : ""}${out ? " sold-out" : ""}" ${out ? 'disabled title="Out of stock — available custom-made"' : ""}>${s}</button>`;
+              return `<button role="radio" aria-checked="${on}" class="${on ? "active" : ""}${out ? " sold-out" : ""}" ${out ? 'disabled title="Out of stock"' : ""}>${s}</button>`;
             }).join("")}
           </div>
+          ${chart ? `<p class="pd-sizeinfo" id="pd-sizeinfo" aria-live="polite"></p>` : ""}
           ${soldOut.length ? `<p class="pd-note">Crossed-out sizes are out of stock${hasCustom ? " — choose Custom-made to have one sewn for you" : ""}.</p>` : ""}
+          ${chart ? `
+          <details class="pd-chart">
+            <summary>Size chart</summary>
+            <div class="pd-chart-wrap">
+              <table>
+                <thead><tr><th>Size</th>${chart.cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+                <tbody>${sizes.filter(s => chart.rows[s]).map(s => `<tr data-size="${s}"><th>${s}</th>${chart.rows[s].map(v => `<td>${v}"</td>`).join("")}</tr>`).join("")}</tbody>
+              </table>
+            </div>
+            <p class="pd-note">Garment measurements in inches. Sizes may vary slightly by fabric. Not sure? Visit our Kalibo shop to try one on.</p>
+          </details>` : ""}
         </div>
 
         <div id="pd-custom" ${hasReady ? "hidden" : ""}>
@@ -686,15 +698,24 @@ function initProduct() {
   });
   setOption(option);
 
-  // Size selection
+  // Size selection (shows that size's measurements from the size chart)
   const sizeWrap = document.getElementById("pd-sizes");
+  const showSizeInfo = size => {
+    const info = document.getElementById("pd-sizeinfo");
+    if (!info || !chart) return;
+    const row = chart.rows[size];
+    info.innerHTML = row ? `<strong>Size ${size}:</strong> ${chart.cols.map((c, n) => `${c} ${row[n]}"`).join(" · ")}` : "";
+    document.querySelectorAll(".pd-chart tbody tr").forEach(tr => tr.classList.toggle("is-current", tr.dataset.size === size));
+  };
   sizeWrap.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     sizeWrap.querySelectorAll("button").forEach(x => {
       x.classList.toggle("active", x === b);
       x.setAttribute("aria-checked", x === b);
     });
+    showSizeInfo(b.textContent.trim());
   });
+  showSizeInfo(firstAvail);
 
   // Build the cart line from the current selections (null if invalid)
   function currentItem() {

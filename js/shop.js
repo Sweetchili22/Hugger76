@@ -53,7 +53,7 @@ function initCartPage() {
           <p>Your cart is empty.</p>
           <div class="cart-empty-actions">
             <a class="btn btn-dark" href="uniforms.html">Shop Uniforms</a>
-            <a class="btn btn-outline" href="custom.html">Custom Tailoring</a>
+            <a class="btn btn-outline" href="custom.html">Men &amp; Women</a>
           </div>
         </div>`;
       return;
@@ -123,11 +123,9 @@ function initCheckout() {
   const view = document.getElementById("checkout-view");
 
   if (!items.length) {
-    const last = JSON.parse(localStorage.getItem("hugger76_last_order") || "null");
-    if (last && location.hash === "#confirmed") return showConfirmation(last);
     view.innerHTML = `<div class="cart-empty"><p>Your cart is empty.</p>
       <div class="cart-empty-actions"><a class="btn btn-dark" href="uniforms.html">Shop Uniforms</a>
-      <a class="btn btn-outline" href="custom.html">Custom Tailoring</a></div></div>`;
+      <a class="btn btn-outline" href="custom.html">Men &amp; Women</a></div></div>`;
     return;
   }
 
@@ -246,13 +244,54 @@ function initCheckout() {
       }
     }
 
-    localStorage.setItem("hugger76_last_order", JSON.stringify(order));
+    saveOrder(order);
     Cart.clear();
-    try { history.replaceState(null, "", "#confirmed"); } catch {}
-    showConfirmation(order);
-    // 2) Fallback: open the email app with the order addressed to the shop
-    if (!order.saved) setTimeout(() => (location.href = mailtoFor(order)), 400);
+    // 2) Open the separate order confirmation page
+    location.href = "order-confirmed.html?no=" + encodeURIComponent(order.no);
   });
+}
+
+/* Orders placed on this device (kept so the confirmation page can be reopened) */
+const ORDERS_KEY = "hugger76_orders";
+function saveOrder(o) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(ORDERS_KEY) || "{}") || {}; } catch {}
+  all[o.no] = o;
+  const keep = Object.keys(all).sort().slice(-10);
+  all = Object.fromEntries(keep.map(k => [k, all[k]]));
+  try {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(all));
+    localStorage.setItem("hugger76_last_order", JSON.stringify(o));
+  } catch {}
+}
+function findOrder(no) {
+  try {
+    const all = JSON.parse(localStorage.getItem(ORDERS_KEY) || "{}") || {};
+    if (no && all[no]) return all[no];
+    const last = JSON.parse(localStorage.getItem("hugger76_last_order") || "null");
+    return last && (!no || last.no === no) ? last : null;
+  } catch { return null; }
+}
+
+/* Order confirmation page (order-confirmed.html?no=…) */
+function initConfirmation() {
+  const view = document.getElementById("confirm-view");
+  if (!view) return;
+  const no = new URLSearchParams(location.search).get("no");
+  const o = findOrder(no);
+  if (!o) {
+    view.innerHTML = `<div class="cart-empty"><p>We couldn't find that order on this device.</p>
+      <p class="sum-small">If you placed it, we have it. Contact us with your order number to check its status.</p>
+      <div class="cart-empty-actions"><a class="btn btn-dark" href="contact.html">Contact Us</a>
+      <a class="btn btn-outline" href="custom.html">Continue shopping</a></div></div>`;
+    return;
+  }
+  showConfirmation(o);
+  // Fallback when the order could not be saved online: open the email app once
+  if (!o.saved && !o.mailOpened) {
+    o.mailOpened = true; saveOrder(o);
+    setTimeout(() => (location.href = mailtoFor(o)), 600);
+  }
 }
 
 /* Row for the web_orders table in the management system */
@@ -316,7 +355,7 @@ function orderText(o) {
 }
 
 function showConfirmation(o) {
-  const view = document.getElementById("checkout-view");
+  const view = document.getElementById("confirm-view");
   const pay = PAY_METHODS.find(m => m.id === o.payment);
   const fbPage = SITE.facebook.replace(/\/$/, "").split("/").pop();
   const confirmFirst = o.hasQuote || o.hasCustom || o.fee === null;
@@ -376,21 +415,6 @@ function showConfirmation(o) {
         <a href="index.html" class="cart-continue">← Back to home</a>
       </div>
 
-      <aside class="checkout-side">
-        <h3 class="side-title">Order summary</h3>
-        ${o.items.map(i => `
-          <div class="sum-item">
-            <div class="sum-thumb">${thumb(i)}<span class="sum-badge">${i.qty}</span></div>
-            <div class="sum-info"><div>${esc(i.name)}</div><small>${esc(itemSummary(i))}</small></div>
-            <div class="sum-price">${linePrice(i)}</div>
-          </div>`).join("")}
-        <div class="sum-rows">
-          <div class="sum-row"><span>Subtotal</span><span>${money(o.subtotal, o.hasQuote)}</span></div>
-          <div class="sum-row"><span>${o.delivery === "pickup" ? "Pickup" : "Delivery"}</span><span>${o.fee === null ? "To be confirmed" : o.fee ? peso(o.fee) : "Free"}</span></div>
-          <div class="sum-row sum-total"><span>Total</span><span>${o.total || !o.hasQuote ? "<small>PHP</small> " : ""}${money(o.total, o.hasQuote)}${confirmFirst ? "<em>*</em>" : ""}</span></div>
-        </div>
-        ${confirmFirst ? `<ul class="sum-notes"><li>Final total to be confirmed by Hugger Tailoring '76.</li></ul>` : ""}
-      </aside>
     </div>`;
   handleMissingImages(view);
   window.scrollTo(0, 0);
@@ -404,7 +428,7 @@ function showConfirmation(o) {
     try {
       await sendPaymentProof({ orderId: o.no, method: o.payment, ...proof });
       o.proofSent = true; o.proofFailed = false;
-      localStorage.setItem("hugger76_last_order", JSON.stringify(o));
+      saveOrder(o);
       document.getElementById("confirm-proof").outerHTML = `<p class="proof-ok">✓ Payment proof received — we'll check it and confirm.</p>`;
     } catch (err) {
       console.warn(err);
@@ -426,4 +450,5 @@ function showConfirmation(o) {
 document.addEventListener("DOMContentLoaded", () => {
   initCartPage();
   initCheckout();
+  initConfirmation();
 });
