@@ -849,3 +849,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* About photo has its caption built in, so keep the whole picture visible on every screen */
 .about-feature .ph { aspect-ratio: 893 / 545; }
 @media (max-width: 760px) { .about-feature .ph { aspect-ratio: 893 / 545; } }
+
+/* Customer accounts (Clerk) */
+.account-slot { display: grid; place-items: center; min-width: 34px; height: 34px; }
+.account-slot[hidden] { display: none; }
+.account-link { display: grid; place-items: center; width: 34px; height: 34px; }
+.account-link svg { width: 21px; height: 21px; }
+.account-mobile { display: none; }
+@media (max-width: 860px) {
+  .account-mobile { display: grid; }
+  .account-mobile[hidden] { display: none; }
+  .nav-icons .account-slot { display: none; }
+}
+.account { max-width: 860px; margin: 0 auto 5rem; }
+.account-auth { display: flex; justify-content: center; padding: 1rem 0 2rem; }
+.account-loading { text-align: center; padding: 3rem 0; }
+.account h2 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 1.7rem; margin: 2.4rem 0 1rem; }
+.account-order-list { list-style: none; padding: 0; margin: 0 0 1rem; border-top: 1px solid rgba(0,0,0,.12); }
+.account-order-list a { display: grid; grid-template-columns: 1.2fr 1.4fr .8fr auto; gap: 1rem; align-items: center; padding: 1rem .2rem; border-bottom: 1px solid rgba(0,0,0,.12); }
+.account-order-list a:hover strong { text-decoration: underline; }
+.account-profile .cl-rootBox, .account-profile .cl-cardBox { width: 100%; max-width: 100%; }
+@media (max-width: 600px) {
+  .account-order-list a { grid-template-columns: 1fr auto; gap: .2rem .8rem; }
+  .account-order-list a span:not(.arrow) { grid-column: 1; font-size: .9rem; opacity: .75; }
+  .account-order-list .arrow { grid-column: 2; grid-row: 1 / span 3; }
+}

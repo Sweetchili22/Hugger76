@@ -249,10 +249,12 @@ function renderHeader() {
           <a href="cart.html" class="cart-link${page === "cart" ? " active" : ""}" title="Cart" aria-label="Cart">
             ${ICON.bag}<span class="cart-count" hidden>0</span>
           </a>
+          <span class="account-slot${page === "account" ? " active" : ""}"></span>
         </div>
         <a href="contact.html" class="btn btn-dark nav-cta">Contact Us</a>
       </nav>
       <div class="header-actions">
+        <span class="account-slot account-mobile"></span>
         <a href="cart.html" class="cart-link cart-mobile${page === "cart" ? " active" : ""}" aria-label="Cart">
           ${ICON.bag}<span class="cart-count" hidden>0</span>
         </a>

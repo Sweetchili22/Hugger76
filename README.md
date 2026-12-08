@@ -37,3 +37,12 @@ Hugger management system's Supabase database (`web_orders`), and products are re
 live from `web_products` — edit them in the management system → **Website** page.
 If the database can't be reached, the site falls back to `js/products.js` and to email.
 Connection settings: `DB` near the top of `js/main.js` (public publishable key only).
+
+## Customer accounts (Clerk)
+
+Customers can create an account and sign in (header person icon → `account.html`).
+Signed-in customers get their name/email filled in at checkout and see the orders placed on that device.
+
+- Put the Clerk **publishable** key (`pk_...`) in `js/clerk-config.js`. Never put the secret key (`sk_...`) in this website.
+- Leave the key empty to hide accounts; shopping still works.
+- Clerk does not run from `file://`. Test locally with a web server, e.g. `npx serve .`, then open http://localhost:3000.
