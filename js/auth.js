@@ -39,7 +39,7 @@
         signUpUrl: "account.html?mode=signup",
         afterSignOutUrl: "index.html",
         appearance: {
-          variables: { colorPrimary: "#1f1b17", fontFamily: "Outfit, system-ui, sans-serif", borderRadius: "2px" },
+          variables: { colorPrimary: "#002349", colorText: "#323232", colorBackground: "#fbf8f6", fontFamily: "Outfit, system-ui, sans-serif", borderRadius: "2px" },
         },
       });
       return window.Clerk;
